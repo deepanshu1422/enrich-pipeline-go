@@ -5,14 +5,15 @@ order = [k for k in ("baseline", "chaos", "outage") if k in R]
 def f(n, dp=0):
     return f"{n:,.{dp}f}"
 def k6p95(r):
-    m = r.get("k6", {}).get("http_req_duration{name:submit}")
+    k = r.get("k6", {})
+    m = k.get("http_req_duration{name:submit}") or k.get("http_req_duration")
     return f(m["p(95)"]) + " ms" if m else "–"
 rows = [
     ("Throughput (enriched/s)", lambda r: f(r["throughput"]["enriched_per_sec"])),
     ("Wall time, first accept → last CRM upsert", lambda r: f(r["throughput"]["wall_seconds_to_crm"], 1) + " s"),
     ("Worker processing p50 / p95 / p99", lambda r: " / ".join(f(r["latency_seconds"]["worker_processing"][p]*1000) for p in ("p50","p95","p99")) + " ms"),
     ("Accept → CRM p50 / p95 / p99 (includes backlog wait)", lambda r: " / ".join(f(r["latency_seconds"]["accept_to_crm"][p],1) for p in ("p50","p95","p99")) + " s"),
-    ("API p95, 1,000-row batch POST", k6p95),
+    ("API p95 per 1,000-row POST (incl. replays)", k6p95),
     ("Duplicate contacts (SQL check)", lambda r: f(r["idempotency"]["duplicate_rows_sql"])),
     ("CRM records / creates", lambda r: f"{f(r['idempotency']['crm_records'])} / {f(r['idempotency']['crm_creates'])}"),
     ("Redelivered messages → no-op skips", lambda r: f"{f(r['idempotency']['redeliveries'])} → {f(r['idempotency']['dedup_skips'])}"),

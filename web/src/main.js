@@ -1,12 +1,15 @@
 import './style.css';
 import archSvg from './architecture.svg?raw';
-import baseline from './data/baseline.json';
-import chaos from './data/chaos.json';
+const data = import.meta.glob('./data/*.json', { eager: true, import: 'default' });
+const baseline = data['./data/baseline.json'];
+const chaos = data['./data/chaos.json'];
+const outage = data['./data/outage.json'];
 
 const runs = [
   { key: 'baseline', label: 'Baseline (2% vendor 5xx, 1% 429)', short: 'Baseline', color: 'var(--series-1)', d: baseline },
-  { key: 'chaos', label: 'Chaos (30% 5xx + 5% 429 on every vendor)', short: 'Chaos', color: 'var(--series-2)', d: chaos },
-];
+  { key: 'chaos', label: 'Chaos (30% 5xx + 5% 429 on every vendor)', short: 'Chaos: 30% errors', color: 'var(--series-2)', d: chaos },
+  { key: 'outage', label: 'Vendor A hard down (100% 5xx)', short: 'Vendor A down', color: 'var(--series-3)', d: outage },
+].filter((r) => r.d);
 
 const fmt = (n, dp = 0) => (n == null || Number.isNaN(n) ? '–' : Number(n).toLocaleString('en-US', { maximumFractionDigits: dp, minimumFractionDigits: dp }));
 const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
@@ -78,8 +81,18 @@ document.querySelector('#app').innerHTML = `
   </div>
   <div class="card" style="margin-top:16px"><h3>Waterfall reach: how often each vendor was called</h3>
     <div class="tablewrap"><table class="cmp" id="wf"></table></div>
-    <p class="note">Vendors are called in order A → B → C and the waterfall stops when email, phone and title all reach 0.85 confidence. Under chaos, a failed A call pushes the contact on to B and C.</p>
+    <p class="note">Vendors are called in order A → B → C and the waterfall stops when email, phone and title all reach 0.85 confidence. Under chaos, a failed A call pushes the contact on to B and C. More than 1.00 per contact means some contacts went through the waterfall again after a re-queue.</p>
   </div>
+  ${outage ? `<div class="card" style="margin-top:16px"><h3>Vendor A hard down: the circuit breaker at work</h3>
+    <div class="kv">
+      <span>Calls to vendor A that failed (5xx)</span><span>${fmt(outage.reliability.provider_errors)}</span>
+      <span>Calls to vendor A skipped by the open breaker</span><span>${fmt(outage.reliability.circuit_open_rejects)}</span>
+      <span>Throughput (vs ${fmt(b.throughput.enriched_per_sec)} baseline)</span><span>${fmt(outage.throughput.enriched_per_sec)} /s</span>
+      <span>Worker p95</span><span>${fmt(outage.latency_seconds.worker_processing.p95 * 1000)} ms</span>
+      <span>Dead-lettered</span><span>${fmt(outage.reliability.dlq_length)}</span>
+    </div>
+    <p>With the breaker open, a contact skips vendor A in microseconds instead of spending three timed-out retries on it, and B and C take over. Half-open probes every 5 s would close the breaker as soon as A recovered.</p>
+  </div>` : ''}
 </div></section>
 
 <section id="idempotency"><div class="wrap">
@@ -142,7 +155,7 @@ const rows = [
   ['Throughput (enriched/s)', (r) => fmt(r.throughput.enriched_per_sec)],
   ['Worker processing p50 / p95 / p99', (r) => ['p50', 'p95', 'p99'].map((k) => fmt(r.latency_seconds.worker_processing[k] * 1000)).join(' / ') + ' ms'],
   ['Accept → CRM p50 / p95 / p99 (incl. backlog wait)', (r) => ['p50', 'p95', 'p99'].map((k) => fmt(r.latency_seconds.accept_to_crm[k], 1)).join(' / ') + ' s'],
-  ['API submit p95 (1,000-row batch)', (r) => (r.k6?.['http_req_duration{name:submit}'] ? fmt(r.k6['http_req_duration{name:submit}']['p(95)']) + ' ms' : '–')],
+  ['API p95 per 1,000-row POST (incl. replays)', (r) => { const m = r.k6?.['http_req_duration{name:submit}'] || r.k6?.http_req_duration; return m ? fmt(m['p(95)']) + ' ms' : '–'; }],
   ['Avg confidence (email+phone+title)', (r) => fmt(r.quality.avg_confidence, 2)],
   ['Fill rate: email / phone / title', (r) => `${fmt(r.quality.fill_email_pct)}% / ${fmt(r.quality.fill_phone_pct)}% / ${fmt(r.quality.fill_title_pct)}%`],
   ['Dead-lettered', (r) => fmt(r.reliability.dlq_length)],
@@ -150,7 +163,7 @@ const rows = [
 ];
 const head = `<thead><tr><th></th>${runs.map((r) => `<th><span class="sw" style="background:${r.color}"></span>${r.short}</th>`).join('')}</tr></thead>`;
 document.querySelector('#cmp').innerHTML = head + '<tbody>' + rows.map(([k, f]) => `<tr><td>${k}</td>${runs.map((r) => `<td>${f(r.d)}</td>`).join('')}</tr>`).join('') + '</tbody>';
-document.querySelector('#wf').innerHTML = head + '<tbody>' + ['a', 'b', 'c'].map((v) => `<tr><td>Vendor ${v.toUpperCase()}</td>${runs.map((r) => `<td>${fmt(r.d.waterfall_calls[v])} <span style="color:var(--faint)">(${fmt((100 * r.d.waterfall_calls[v]) / r.d.counts.contacts_rows)}%)</span></td>`).join('')}</tr>`).join('') + '</tbody>';
+document.querySelector('#wf').innerHTML = head + '<tbody>' + ['a', 'b', 'c'].map((v) => `<tr><td>Vendor ${v.toUpperCase()}</td>${runs.map((r) => `<td>${fmt(r.d.waterfall_calls[v])} <span style="color:var(--faint)">(${fmt(r.d.waterfall_calls[v] / r.d.counts.contacts_rows, 2)} per contact)</span></td>`).join('')}</tr>`).join('') + '</tbody>';
 
 // ---------- line charts ----------
 function lineChart(el, series, { unit = '', dp = 0 } = {}) {

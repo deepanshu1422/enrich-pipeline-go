@@ -28,7 +28,12 @@ export const options = {
   scenarios: {
     submit: { executor: 'shared-iterations', vus: Number(__ENV.VUS || 8), iterations: manifest.batches + replays, maxDuration: '10m' },
   },
-  thresholds: { 'http_req_failed': ['rate<0.01'] },
+  thresholds: {
+    http_req_failed: ['rate<0.01'],
+    // thresholds on tagged sub-metrics make k6 export them separately
+    'http_req_duration{name:submit}': ['p(95)<10000'],
+    'http_req_duration{name:replay}': ['p(95)<10000'],
+  },
   summaryTrendStats: ['avg', 'med', 'p(90)', 'p(95)', 'p(99)', 'max'],
 };
 

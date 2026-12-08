@@ -1,0 +1,728 @@
+{
+ "counts": {
+  "contacts_rows": 48754,
+  "dead": 0,
+  "enriched": 48754,
+  "expected_unique": 48754,
+  "synced": 48754
+ },
+ "generated_at": "2026-12-08T12:26:51Z",
+ "idempotency": {
+  "api_duplicate_rows": 0,
+  "api_rejected_rows": 0,
+  "busy_skips": 0,
+  "crm_creates": 48754,
+  "crm_duplicate_records": 0,
+  "crm_records": 48754,
+  "crm_updates": 0,
+  "dedup_skips": 487,
+  "duplicate_check_query": "SELECT (SELECT count(*) FROM (SELECT idem_key FROM contacts GROUP BY idem_key HAVING count(*) \u003e 1) d)\n\t   + (SELECT count(*) - count(DISTINCT (batch_id, lower(input_name), input_domain, coalesce(input_email,''), coalesce(input_linkedin,''))) FROM contacts)",
+  "duplicate_rows_sql": 0,
+  "redeliveries": 486,
+  "rows_equal_expected": true
+ },
+ "k6": {
+  "http_req_duration": {
+   "avg": 335.82573784999994,
+   "max": 706.217183,
+   "med": 324.74577450000004,
+   "p(90)": 588.1351592,
+   "p(95)": 629.4864093,
+   "p(99)": 671.42504525
+  },
+  "http_req_failed": {
+   "fails": 60,
+   "passes": 0,
+   "thresholds": {
+    "rate\u003c0.01": false
+   },
+   "value": 0
+  },
+  "http_reqs": {
+   "count": 60,
+   "rate": 20.6534270103387
+  },
+  "iterations": {
+   "count": 60,
+   "rate": 20.6534270103387
+  }
+ },
+ "latency_seconds": {
+  "accept_to_crm": {
+   "p50": 31.7,
+   "p95": 50.68,
+   "p99": 52.4
+  },
+  "accept_to_enriched": {
+   "p50": 31.56,
+   "p95": 50.62,
+   "p99": 52.28
+  },
+  "worker_processing": {
+   "p50": 0.39,
+   "p95": 0.6,
+   "p99": 0.72
+  }
+ },
+ "manifest": {
+  "batches": 50,
+  "in_batch_duplicates": 967,
+  "invalid": 279,
+  "rows": 50000,
+  "size": 1000,
+  "unique": 48754
+ },
+ "note": "vendor 5xx rate=0.02, random 429 rate=0.01, worker skip-ack chaos=0.01",
+ "quality": {
+  "avg_confidence": 0.82,
+  "fill_email_pct": 98.18,
+  "fill_phone_pct": 93.64,
+  "fill_title_pct": 96.54,
+  "source_mix": {
+   "1_vendor_sources": 8586,
+   "2_vendor_sources": 5969,
+   "3_vendor_sources": 19647,
+   "4_vendor_sources": 14541
+  }
+ },
+ "reliability": {
+  "circuit_open_rejects": 0,
+  "contacts_multi_attempt_pct": 0,
+  "crm_batch_errors": 130,
+  "crm_batches_ok": 3069,
+  "dead_contacts": 0,
+  "dlq_length": 0,
+  "job_retries": 0,
+  "provider_429s": 1229,
+  "provider_errors": 2650,
+  "provider_requests": 132386,
+  "provider_retries": 3879
+ },
+ "sample_contact": {
+  "id": "01a2559d-b45c-777e-95f9-c5f15662e57d",
+  "input": {
+   "name": "Mia Smith 0-0",
+   "company_domain": "aperture251.de",
+   "email": "mia.smith00@aperture251.de"
+  },
+  "status": "synced",
+  "attempts": 1,
+  "result": {
+   "fields": {
+    "email": {
+     "value": "mia.0-0@aperture251.de",
+     "sources": [
+      "a",
+      "b"
+     ],
+     "confidence": 0.515
+    },
+    "phone": {
+     "value": "+17584603602",
+     "sources": [
+      "b",
+      "c"
+     ],
+     "confidence": 0.94
+    },
+    "title": {
+     "value": "SDR Team Lead",
+     "sources": [
+      "b",
+      "c"
+     ],
+     "confidence": 0.94
+    },
+    "industry": {
+     "value": "Cybersecurity",
+     "sources": [
+      "b"
+     ],
+     "confidence": 0.8
+    },
+    "location": {
+     "value": "San Francisco, US",
+     "sources": [
+      "b"
+     ],
+     "confidence": 0.8
+    },
+    "company_name": {
+     "value": "Aperture251",
+     "sources": [
+      "b"
+     ],
+     "confidence": 0.8
+    },
+    "linkedin_url": {
+     "value": "https://www.linkedin.com/in/mia-0-0-96",
+     "sources": [
+      "a"
+     ],
+     "confidence": 0.9
+    },
+    "employee_count": {
+     "value": "2424",
+     "sources": [
+      "b"
+     ],
+     "confidence": 0.8
+    }
+   },
+   "partial": false,
+   "providers": [
+    "input",
+    "a",
+    "b",
+    "c"
+   ],
+   "confidence": 0.798
+  }
+ },
+ "scenario": "baseline",
+ "series": {
+  "backlog": {
+   "total": [
+    {
+     "t": 0,
+     "v": 0
+    },
+    {
+     "t": 5,
+     "v": 17391
+    },
+    {
+     "t": 10,
+     "v": 89444
+    },
+    {
+     "t": 15,
+     "v": 83902
+    },
+    {
+     "t": 20,
+     "v": 75080
+    },
+    {
+     "t": 25,
+     "v": 68812
+    },
+    {
+     "t": 30,
+     "v": 61645
+    },
+    {
+     "t": 35,
+     "v": 53753
+    },
+    {
+     "t": 40,
+     "v": 40894
+    },
+    {
+     "t": 45,
+     "v": 32316
+    },
+    {
+     "t": 50,
+     "v": 19471
+    },
+    {
+     "t": 55,
+     "v": 10878
+    },
+    {
+     "t": 60,
+     "v": 910
+    },
+    {
+     "t": 65,
+     "v": 240
+    },
+    {
+     "t": 70,
+     "v": 240
+    },
+    {
+     "t": 75,
+     "v": 44
+    },
+    {
+     "t": 80,
+     "v": 22
+    }
+   ]
+  },
+  "enriched_per_sec": {
+   "total": [
+    {
+     "t": 10,
+     "v": 415.91
+    },
+    {
+     "t": 15,
+     "v": 650.7
+    },
+    {
+     "t": 20,
+     "v": 733.04
+    },
+    {
+     "t": 25,
+     "v": 741.3
+    },
+    {
+     "t": 30,
+     "v": 663.6
+    },
+    {
+     "t": 35,
+     "v": 847
+    },
+    {
+     "t": 40,
+     "v": 1079.45
+    },
+    {
+     "t": 45,
+     "v": 1078.7
+    },
+    {
+     "t": 50,
+     "v": 1081.15
+    },
+    {
+     "t": 55,
+     "v": 1088.2
+    },
+    {
+     "t": 60,
+     "v": 858.35
+    },
+    {
+     "t": 65,
+     "v": 314.6
+    },
+    {
+     "t": 70,
+     "v": 0
+    },
+    {
+     "t": 75,
+     "v": 0
+    },
+    {
+     "t": 80,
+     "v": 0
+    }
+   ]
+  },
+  "errors_per_sec": {
+   "a": [
+    {
+     "t": 10,
+     "v": 7.1
+    },
+    {
+     "t": 15,
+     "v": 12.8
+    },
+    {
+     "t": 20,
+     "v": 15
+    },
+    {
+     "t": 25,
+     "v": 13
+    },
+    {
+     "t": 30,
+     "v": 11.8
+    },
+    {
+     "t": 35,
+     "v": 17.7
+    },
+    {
+     "t": 40,
+     "v": 22.1
+    },
+    {
+     "t": 45,
+     "v": 23
+    },
+    {
+     "t": 50,
+     "v": 23.2
+    },
+    {
+     "t": 55,
+     "v": 21.7
+    },
+    {
+     "t": 60,
+     "v": 17.39
+    },
+    {
+     "t": 65,
+     "v": 6.6
+    },
+    {
+     "t": 70,
+     "v": 0
+    },
+    {
+     "t": 75,
+     "v": 0
+    },
+    {
+     "t": 80,
+     "v": 0
+    }
+   ],
+   "b": [
+    {
+     "t": 10,
+     "v": 5.25
+    },
+    {
+     "t": 15,
+     "v": 10.85
+    },
+    {
+     "t": 20,
+     "v": 14.1
+    },
+    {
+     "t": 25,
+     "v": 12
+    },
+    {
+     "t": 30,
+     "v": 11.9
+    },
+    {
+     "t": 35,
+     "v": 16.2
+    },
+    {
+     "t": 40,
+     "v": 19.4
+    },
+    {
+     "t": 45,
+     "v": 20
+    },
+    {
+     "t": 50,
+     "v": 19.4
+    },
+    {
+     "t": 55,
+     "v": 17.7
+    },
+    {
+     "t": 60,
+     "v": 12.8
+    },
+    {
+     "t": 65,
+     "v": 4.5
+    },
+    {
+     "t": 70,
+     "v": 0
+    },
+    {
+     "t": 75,
+     "v": 0
+    },
+    {
+     "t": 80,
+     "v": 0
+    }
+   ],
+   "c": [
+    {
+     "t": 10,
+     "v": 6.43
+    },
+    {
+     "t": 15,
+     "v": 9.77
+    },
+    {
+     "t": 20,
+     "v": 11.4
+    },
+    {
+     "t": 25,
+     "v": 13.4
+    },
+    {
+     "t": 30,
+     "v": 11.7
+    },
+    {
+     "t": 35,
+     "v": 14.9
+    },
+    {
+     "t": 40,
+     "v": 18.9
+    },
+    {
+     "t": 45,
+     "v": 18.9
+    },
+    {
+     "t": 50,
+     "v": 19.4
+    },
+    {
+     "t": 55,
+     "v": 17.6
+    },
+    {
+     "t": 60,
+     "v": 13.2
+    },
+    {
+     "t": 65,
+     "v": 4.8
+    },
+    {
+     "t": 70,
+     "v": 0
+    },
+    {
+     "t": 75,
+     "v": 0
+    },
+    {
+     "t": 80,
+     "v": 0
+    }
+   ]
+  },
+  "processing_p95": {
+   "total": [
+    {
+     "t": 0,
+     "v": 0
+    },
+    {
+     "t": 5,
+     "v": 0.94
+    },
+    {
+     "t": 10,
+     "v": 0.96
+    },
+    {
+     "t": 15,
+     "v": 0.97
+    },
+    {
+     "t": 20,
+     "v": 0.96
+    },
+    {
+     "t": 25,
+     "v": 0.96
+    },
+    {
+     "t": 30,
+     "v": 0.97
+    },
+    {
+     "t": 35,
+     "v": 0.94
+    },
+    {
+     "t": 40,
+     "v": 0.82
+    },
+    {
+     "t": 45,
+     "v": 0.8
+    },
+    {
+     "t": 50,
+     "v": 0.8
+    },
+    {
+     "t": 55,
+     "v": 0.8
+    },
+    {
+     "t": 60,
+     "v": 0.8
+    },
+    {
+     "t": 65,
+     "v": 0.8
+    },
+    {
+     "t": 70,
+     "v": 0
+    },
+    {
+     "t": 75,
+     "v": 0
+    },
+    {
+     "t": 80,
+     "v": 0
+    }
+   ]
+  },
+  "retries_per_sec": {
+   "total": [
+    {
+     "t": 10,
+     "v": 29.48
+    },
+    {
+     "t": 15,
+     "v": 51.83
+    },
+    {
+     "t": 20,
+     "v": 59.8
+    },
+    {
+     "t": 25,
+     "v": 56.7
+    },
+    {
+     "t": 30,
+     "v": 52.9
+    },
+    {
+     "t": 35,
+     "v": 71.3
+    },
+    {
+     "t": 40,
+     "v": 88.3
+    },
+    {
+     "t": 45,
+     "v": 89.3
+    },
+    {
+     "t": 50,
+     "v": 88.5
+    },
+    {
+     "t": 55,
+     "v": 81.4
+    },
+    {
+     "t": 60,
+     "v": 62.38
+    },
+    {
+     "t": 65,
+     "v": 23.1
+    },
+    {
+     "t": 70,
+     "v": 0
+    },
+    {
+     "t": 75,
+     "v": 0
+    },
+    {
+     "t": 80,
+     "v": 0
+    }
+   ]
+  },
+  "synced_per_sec": {
+   "total": [
+    {
+     "t": 0,
+     "v": 0
+    },
+    {
+     "t": 5,
+     "v": 88.8
+    },
+    {
+     "t": 10,
+     "v": 374.24
+    },
+    {
+     "t": 15,
+     "v": 638.81
+    },
+    {
+     "t": 20,
+     "v": 728.34
+    },
+    {
+     "t": 25,
+     "v": 746.2
+    },
+    {
+     "t": 30,
+     "v": 657.5
+    },
+    {
+     "t": 35,
+     "v": 848.2
+    },
+    {
+     "t": 40,
+     "v": 1092.46
+    },
+    {
+     "t": 45,
+     "v": 1087.1
+    },
+    {
+     "t": 50,
+     "v": 1083.35
+    },
+    {
+     "t": 55,
+     "v": 1089
+    },
+    {
+     "t": 60,
+     "v": 865.83
+    },
+    {
+     "t": 65,
+     "v": 319.6
+    },
+    {
+     "t": 70,
+     "v": 0
+    },
+    {
+     "t": 75,
+     "v": 0
+    },
+    {
+     "t": 80,
+     "v": 0
+    }
+   ]
+  }
+ },
+ "throughput": {
+  "enriched_per_sec": 883.13,
+  "synced_per_sec": 874.48,
+  "wall_seconds_enrich": 55.21,
+  "wall_seconds_to_crm": 55.75
+ },
+ "waterfall_calls": {
+  "a": 49050,
+  "b": 39852,
+  "c": 39852
+ }
+}

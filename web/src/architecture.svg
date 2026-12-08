@@ -50,7 +50,7 @@
   <text class="s" x="524" y="243">PEL + XAUTOCLAIM redelivery</text>
   <text class="s" x="524" y="260">enrich:jobs:dlq</text>
   <path class="edge" d="M440,140 C480,150 470,215 508,215"/>
-  <text class="lbl" x="452" y="186">XADD (after commit)</text>
+  <text class="lbl" x="402" y="236">XADD</text><text class="lbl" x="402" y="250">(after commit)</text>
 
   <!-- sweeper -->
   <path class="edge2" d="M600,140 L600,178"/>
@@ -66,8 +66,8 @@
   <text class="s" x="264" y="434">CRM syncer: SKIP LOCKED leases, 100/batch</text>
   <path class="edge" d="M600,272 C600,300 520,300 520,318"/>
   <text class="lbl" x="606" y="300">XREADGROUP</text>
-  <path class="edge" d="M470,320 C470,240 560,160 600,142"/>
-  <text class="lbl" x="420" y="250">claim / write</text>
+  <path class="edge" d="M330,320 C330,230 470,190 520,142"/>
+  <text class="lbl" x="262" y="275">claim / write</text>
 
   <!-- vendors -->
   <rect class="ext" x="620" y="330" width="160" height="40" rx="8"/>
@@ -79,8 +79,9 @@
   <path class="edge" d="M550,360 L618,350"/>
   <path class="edge2" d="M550,385 L618,400"/>
   <path class="edge2" d="M550,410 L618,450"/>
-  <text class="lbl" x="786" y="405">waterfall: stop when</text>
-  <text class="lbl" x="786" y="420">email+phone+title ≥ 0.85</text>
+  <text class="lbl" x="800" y="395">waterfall A→B→C,</text>
+  <text class="lbl" x="800" y="410">stop when email+phone</text>
+  <text class="lbl" x="800" y="425">+title ≥ 0.85</text>
 
   <!-- crm -->
   <rect class="ext" x="20" y="350" width="170" height="70" rx="8"/>
@@ -92,5 +93,6 @@
   <!-- observability -->
   <rect class="obs" x="20" y="480" width="960" height="60" rx="8"/>
   <text class="t" x="34" y="506">Observability</text>
-  <text class="s" x="34" y="525">OpenTelemetry traces (traceparent carried through the stream) → Jaeger · Prometheus: queue lag, throughput, p50/p95/p99, retries, DLQ, breaker state, vendor error rates → Grafana</text>
+  <text class="s" x="140" y="506">OpenTelemetry traces, traceparent carried through the stream → Jaeger</text>
+  <text class="s" x="140" y="525">Prometheus: queue lag, throughput, p50/p95/p99, retries, DLQ, breaker state, vendor error rates → Grafana</text>
 </svg>
