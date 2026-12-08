@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"net/http/pprof"
 	"os"
 	"os/signal"
 	"strings"
@@ -91,7 +92,11 @@ func run() error {
 		Loops:     config.Int("CRM_LOOPS", 4),
 	}, st)
 
-	metrics := &http.Server{Addr: config.String("METRICS_ADDR", ":9091"), Handler: obs.Handler(), ReadHeaderTimeout: 5 * time.Second}
+	mux := http.NewServeMux()
+	mux.Handle("/metrics", obs.Handler())
+	mux.HandleFunc("/debug/pprof/", pprof.Index) // internal port only
+	mux.HandleFunc("/debug/pprof/profile", pprof.Profile)
+	metrics := &http.Server{Addr: config.String("METRICS_ADDR", ":9091"), Handler: mux, ReadHeaderTimeout: 5 * time.Second}
 	go func() { _ = metrics.ListenAndServe() }()
 
 	var wg sync.WaitGroup

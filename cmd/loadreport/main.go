@@ -294,7 +294,7 @@ func report(args []string) {
 	res["series"] = map[string]any{
 		"enriched_per_sec": promRange(`sum(rate(enrich_jobs_total{outcome=~"enriched|partial"}[15s]))`, *start, end.Unix()),
 		"synced_per_sec":   promRange(`sum(rate(crm_synced_contacts_total[15s]))`, *start, end.Unix()),
-		"backlog":          promRange(`sum(enrich_queue_backlog)`, *start, end.Unix()),
+		"backlog":          promRange(`max(enrich_queue_backlog)`, *start, end.Unix()),
 		"retries_per_sec":  promRange(`sum(rate(provider_retries_total[15s]))`, *start, end.Unix()),
 		"processing_p95":   promRange(`histogram_quantile(0.95, sum by (le) (rate(enrich_processing_seconds_bucket[15s])))`, *start, end.Unix()),
 		"errors_per_sec":   promRange(`sum by (provider) (rate(provider_requests_total{result=~"error|timeout"}[15s]))`, *start, end.Unix()),
