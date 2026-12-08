@@ -168,7 +168,13 @@ func report(args []string) {
 		_ = db.QueryRow(ctx, `SELECT count(*) FILTER (WHERE status IN ('synced','dead')), count(*) FROM contacts`).Scan(&done, &total)
 		log.Printf("drain: %d/%d finished (rows=%d)", done, expected, total)
 		if total >= expected && done == total {
-			break
+			// also wait for the stream to drain, so redeliveries of messages
+			// whose work was already done (dedup skips) are counted
+			bl, _ := rdb.XLen(ctx, "enrich:jobs").Result()
+			if bl == 0 || time.Now().After(deadline) {
+				break
+			}
+			log.Printf("rows done; waiting for %d stream entries (redeliveries) to drain", bl)
 		}
 		if time.Now().After(deadline) {
 			log.Print("timeout waiting for drain; reporting partial state")
@@ -234,9 +240,10 @@ func report(args []string) {
 	        'status', status, 'attempts', attempts, 'result', result)::text FROM contacts WHERE status='synced' AND cardinality(providers) >= 3 LIMIT 1`, &sample)
 
 	window := fmt.Sprintf("%ds", max(60, end.Unix()-*start))
+	// counters: Prometheus increase() extrapolates, so round to whole events
 	prom := func(q string) float64 {
 		v, _ := promScalar(q, end)
-		return v
+		return roundInt(v)
 	}
 	res["counts"] = map[string]any{"expected_unique": expected, "contacts_rows": rows, "enriched": enriched, "synced": synced, "dead": dead}
 	res["throughput"] = map[string]any{
@@ -260,6 +267,7 @@ func report(args []string) {
 		"crm_duplicate_records":    crm["creates"] - crm["records"],
 		"redeliveries":             prom(`sum(increase(enrich_redeliveries_total[` + window + `]))`),
 		"dedup_skips":              prom(`sum(increase(enrich_jobs_total{outcome="dedup_skip"}[` + window + `]))`),
+		"busy_skips":               prom(`sum(increase(enrich_jobs_total{outcome="busy"}[` + window + `]))`),
 		"api_duplicate_rows":       prom(`sum(increase(enrich_contacts_accepted_total{result="duplicate"}[` + window + `]))`),
 		"api_rejected_rows":        prom(`sum(increase(enrich_contacts_accepted_total{result="rejected"}[` + window + `]))`),
 	}
@@ -321,6 +329,8 @@ func summarizeK6(ks map[string]any) map[string]any {
 }
 
 func round(f float64) float64 { return float64(int64(f*100+0.5)) / 100 }
+
+func roundInt(f float64) float64 { return float64(int64(f + 0.5)) }
 
 func promBase() string { return config.String("PROM_URL", "http://prometheus:9090") }
 

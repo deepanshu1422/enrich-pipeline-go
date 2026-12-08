@@ -27,7 +27,7 @@ type Config struct {
 	Concurrency  int
 	MaxAttempts  int
 	JobTimeout   time.Duration
-	ReclaimIdle  time.Duration // how long an unacked message sits before another consumer takes it (also the retry delay)
+	ReclaimIdle  time.Duration // how long an unacked message sits before another consumer takes it (also the retry delay); must exceed JobTimeout+2s
 	SweepEvery   time.Duration
 	SweepAge     time.Duration
 	MinConf      float64
@@ -141,7 +141,11 @@ func (w *Worker) handle(parent context.Context, m queue.Msg) {
 		return
 	}
 	start := time.Now()
-	job, err := w.st.Claim(ctx, id)
+	job, err := w.st.Claim(ctx, id, w.cfg.JobTimeout+2*time.Second)
+	if errors.Is(err, store.ErrBusy) {
+		obs.Processed.WithLabelValues("busy").Inc()
+		return // unacked on purpose; see store.ErrBusy
+	}
 	if errors.Is(err, store.ErrNotClaimable) {
 		// Duplicate delivery of something already finished: ack and move on.
 		obs.Processed.WithLabelValues("dedup_skip").Inc()
@@ -249,7 +253,9 @@ func (w *Worker) sweepLoop(ctx context.Context) {
 		if err != nil || !ok {
 			continue
 		}
-		ids, err := w.st.StaleForSweep(ctx, w.cfg.SweepAge, 5000)
+		backlog, pending, _, qerr := w.q.Stats(ctx)
+		drained := qerr == nil && backlog == 0 && pending == 0
+		ids, err := w.st.StaleForSweep(ctx, w.cfg.SweepAge, drained, 5000)
 		if err == nil && len(ids) > 0 {
 			strs := make([]string, len(ids))
 			for i, id := range ids {

@@ -211,17 +211,28 @@ type Job struct {
 // delivery that must simply be acked.
 var ErrNotClaimable = errors.New("contact already processed")
 
+// ErrBusy means another worker holds a live lease on the contact. The message
+// is left unacked: if that worker finishes, the redelivery becomes a dedup
+// skip; if it crashed, the lease expires and the redelivery takes over.
+var ErrBusy = errors.New("contact leased by another worker")
+
 // Claim moves a contact to 'enriching' and bumps its attempt counter.
-// Finished rows are not matched, which is what makes redelivery harmless.
-func (s *Store) Claim(ctx context.Context, id uuid.UUID) (*Job, error) {
+// Finished rows never match (redelivery is harmless) and an 'enriching' row
+// only matches once its lease (updated_at + lease) has expired, so two copies
+// of one message cannot be enriched concurrently.
+func (s *Store) Claim(ctx context.Context, id uuid.UUID, lease time.Duration) (*Job, error) {
 	j := &Job{ID: id}
 	var email, li *string
 	err := s.DB.QueryRow(ctx, `
 		UPDATE contacts SET status = 'enriching', attempts = attempts + 1, updated_at = now()
-		WHERE id = $1 AND status IN ('pending','enriching')
-		RETURNING input_email, input_name, input_domain, input_linkedin, attempts, created_at`, id).
+		WHERE id = $1 AND (status = 'pending' OR (status = 'enriching' AND updated_at < now() - $2::interval))
+		RETURNING input_email, input_name, input_domain, input_linkedin, attempts, created_at`, id, interval(lease)).
 		Scan(&email, &j.Input.Name, &j.Input.CompanyDomain, &li, &j.Attempts, &j.CreatedAt)
 	if errors.Is(err, pgx.ErrNoRows) {
+		var status string
+		if err := s.DB.QueryRow(ctx, `SELECT status FROM contacts WHERE id = $1`, id).Scan(&status); err == nil && status == "enriching" {
+			return nil, ErrBusy
+		}
 		return nil, ErrNotClaimable
 	}
 	if err != nil {
@@ -231,6 +242,8 @@ func (s *Store) Claim(ctx context.Context, id uuid.UUID) (*Job, error) {
 	j.Input.LinkedInURL = deref(li)
 	return j, nil
 }
+
+func interval(d time.Duration) string { return fmt.Sprintf("%d milliseconds", d.Milliseconds()) }
 
 // SaveResult writes the merged contact once. The status guard means a second
 // worker racing on a redelivered copy of the same message writes nothing;
@@ -262,15 +275,20 @@ func (s *Store) MarkDead(ctx context.Context, id uuid.UUID, msg string) error {
 	return err
 }
 
-// StaleForSweep returns contacts that were never enqueued (API died between
-// commit and XADD) or have sat untouched in 'pending'/'enriching' (message
-// lost) for longer than olderThan. This is the "outbox" half of the
-// dual-write: Postgres is the source of truth, Redis is a delivery mechanism.
-func (s *Store) StaleForSweep(ctx context.Context, olderThan time.Duration, limit int) ([]uuid.UUID, error) {
+// StaleForSweep implements the "outbox" half of the dual write (Postgres is
+// the source of truth, Redis only delivers):
+//   - rows never published (API died between COMMIT and XADD), and
+//   - when queueDrained is true (stream has no undelivered or unacked
+//     entries), rows still unfinished after olderThan: their message was lost.
+//
+// Rows merely waiting in a deep backlog are never swept, because a non-empty
+// stream disables the second rule.
+func (s *Store) StaleForSweep(ctx context.Context, olderThan time.Duration, queueDrained bool, limit int) ([]uuid.UUID, error) {
 	rows, err := s.DB.Query(ctx, `
 		SELECT id FROM contacts
 		WHERE status IN ('pending','enriching') AND updated_at < now() - $1::interval
-		ORDER BY updated_at LIMIT $2`, fmt.Sprintf("%d milliseconds", olderThan.Milliseconds()), limit)
+		  AND (enqueued_at IS NULL OR $2)
+		ORDER BY updated_at LIMIT $3`, interval(olderThan), queueDrained, limit)
 	if err != nil {
 		return nil, err
 	}
@@ -346,11 +364,12 @@ func (s *Store) LeaseForSync(ctx context.Context, limit int, lease time.Duration
 	return out, rows.Err()
 }
 
-// MarkSynced finalizes rows the CRM acknowledged.
+// MarkSynced finalizes rows the CRM acknowledged, locking them in id order
+// so concurrent callers cannot deadlock.
 func (s *Store) MarkSynced(ctx context.Context, ids []uuid.UUID) error {
 	_, err := s.DB.Exec(ctx, `
 		UPDATE contacts SET status = 'synced', synced_at = now(), updated_at = now(), sync_lease_until = NULL
-		WHERE id = ANY($1) AND status = 'enriched'`, ids)
+		WHERE id IN (SELECT id FROM contacts WHERE id = ANY($1) AND status = 'enriched' ORDER BY id FOR UPDATE)`, ids)
 	return err
 }
 

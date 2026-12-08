@@ -37,7 +37,7 @@ var (
 
 	Processed = promauto.NewCounterVec(prometheus.CounterOpts{
 		Name: "enrich_jobs_total", Help: "Job outcomes.",
-	}, []string{"outcome"}) // enriched|partial|retry|dead|dedup_skip
+	}, []string{"outcome"}) // enriched|partial|retry|dead|dedup_skip|busy
 	ProcessingSeconds = promauto.NewHistogram(prometheus.HistogramOpts{
 		Name: "enrich_processing_seconds", Help: "Worker time per job (waterfall + write).", Buckets: latencyBuckets,
 	})
