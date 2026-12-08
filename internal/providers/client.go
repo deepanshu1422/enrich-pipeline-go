@@ -5,6 +5,7 @@ package providers
 import (
 	"bytes"
 	"context"
+	"io"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -159,7 +160,13 @@ func (c *Client) once(ctx context.Context, in enrich.Input) (*enrich.ProviderRes
 		obs.ProviderRequests.WithLabelValues(c.name, "timeout").Inc()
 		return nil, &retryable{err: err}
 	}
-	defer func() { _ = resp.Body.Close() }()
+	defer func() {
+		// Drain before close so the keep-alive connection is reused. Without
+		// this every 5xx/429 dropped its TCP connection; at 30% errors the
+		// workers ran out of ephemeral ports in ~55 s (see README).
+		_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, 64<<10))
+		_ = resp.Body.Close()
+	}()
 	switch {
 	case resp.StatusCode == http.StatusOK:
 		var out struct {

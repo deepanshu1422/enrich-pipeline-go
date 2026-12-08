@@ -4,6 +4,7 @@ package crmsync
 import (
 	"bytes"
 	"context"
+	"io"
 	"encoding/json"
 	"fmt"
 	"log/slog"
@@ -130,7 +131,13 @@ func (s *Syncer) upsert(ctx context.Context, inputs []Input) error {
 	if err != nil {
 		return err
 	}
-	defer func() { _ = resp.Body.Close() }()
+	defer func() {
+		// Drain before close so the keep-alive connection is reused. Without
+		// this every 5xx/429 dropped its TCP connection; at 30% errors the
+		// workers ran out of ephemeral ports in ~55 s (see README).
+		_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, 64<<10))
+		_ = resp.Body.Close()
+	}()
 	if resp.StatusCode/100 != 2 {
 		return fmt.Errorf("crm status %d", resp.StatusCode)
 	}

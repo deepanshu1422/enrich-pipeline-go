@@ -97,15 +97,23 @@ func (q *Queue) Read(ctx context.Context, consumer string, count int, block time
 }
 
 // Reclaim transfers messages idle for longer than minIdle (their consumer
-// crashed, hung, or deliberately left them for retry) to consumer.
-func (q *Queue) Reclaim(ctx context.Context, consumer string, minIdle time.Duration, count int) ([]Msg, error) {
-	msgs, _, err := q.R.XAutoClaim(ctx, &redis.XAutoClaimArgs{
-		Stream: q.Stream, Group: q.Group, Consumer: consumer, MinIdle: minIdle, Start: "0-0", Count: int64(count),
+// crashed, hung, or deliberately left them for retry) to consumer, scanning
+// the pending list from cursor start. It returns the cursor to continue from;
+// "0-0" means the scan wrapped around. Callers must follow the cursor:
+// XAUTOCLAIM only examines about 10*count entries per call, so always
+// restarting at 0-0 with a small count can keep re-scanning a head of
+// in-flight entries and return nothing while thousands are eligible.
+func (q *Queue) Reclaim(ctx context.Context, consumer string, minIdle time.Duration, start string, count int) ([]Msg, string, error) {
+	if start == "" {
+		start = "0-0"
+	}
+	msgs, next, err := q.R.XAutoClaim(ctx, &redis.XAutoClaimArgs{
+		Stream: q.Stream, Group: q.Group, Consumer: consumer, MinIdle: minIdle, Start: start, Count: int64(count),
 	}).Result()
 	if err != nil {
-		return nil, err
+		return nil, "0-0", err
 	}
-	return toMsgs(msgs), nil
+	return toMsgs(msgs), next, nil
 }
 
 // Ack acknowledges and deletes processed messages so XLEN == backlog.

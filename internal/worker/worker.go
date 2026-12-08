@@ -85,7 +85,8 @@ func (w *Worker) Run(ctx context.Context) error {
 	go w.sweepLoop(ctx)
 
 	lastReclaim := time.Time{}
-	reclaimFull := false // last XAUTOCLAIM filled every free slot: more are waiting
+	cursor := "0-0"      // XAUTOCLAIM scan position in the pending list
+	reclaimMore := false // last scan did not finish the pending list
 	for ctx.Err() == nil {
 		free := cap(slots) - len(slots)
 		if free == 0 {
@@ -95,24 +96,30 @@ func (w *Worker) Run(ctx context.Context) error {
 			}
 			continue
 		}
-		// Reclaim on a timer, but keep paging while pages come back full. The
-		// first version reclaimed one page per ReclaimIdle/2; after a 20 s
-		// vendor stall parked ~12k jobs in the PEL, that capped recovery at
-		// ~40 jobs/s and turned a 20 s incident into a 4-minute tail.
-		if reclaimFull || time.Since(lastReclaim) > w.cfg.ReclaimIdle/2 {
+		// Reclaim on a timer, and keep going while the scan has not wrapped.
+		// The first version restarted every scan at 0-0 once per
+		// ReclaimIdle/2. After a 20 s vendor stall parked ~12k jobs in the
+		// pending list, recovery was capped at ~40 jobs/s, which turned a
+		// 20 s incident into a 4-minute tail.
+		if reclaimMore || time.Since(lastReclaim) > w.cfg.ReclaimIdle/2 {
 			lastReclaim = time.Now()
-			msgs, err := w.q.Reclaim(ctx, w.cfg.Consumer, w.cfg.ReclaimIdle, free)
+			msgs, next, err := w.q.Reclaim(ctx, w.cfg.Consumer, w.cfg.ReclaimIdle, cursor, free)
 			if err != nil && ctx.Err() == nil {
 				slog.Warn("reclaim", "err", err)
 			}
-			reclaimFull = len(msgs) == free
+			cursor = next
+			reclaimMore = next != "0-0" || len(msgs) == free
 			dispatch(msgs, true)
 			free = cap(slots) - len(slots)
 			if free == 0 {
 				continue
 			}
 		}
-		msgs, err := w.q.Read(ctx, w.cfg.Consumer, free, time.Second)
+		block := time.Second
+		if reclaimMore {
+			block = 20 * time.Millisecond // don't park on XREADGROUP while the PEL has work
+		}
+		msgs, err := w.q.Read(ctx, w.cfg.Consumer, free, block)
 		if err != nil {
 			if ctx.Err() == nil {
 				slog.Warn("read", "err", err)
