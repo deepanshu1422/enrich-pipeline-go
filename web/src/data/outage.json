@@ -1,0 +1,756 @@
+{
+ "counts": {
+  "contacts_rows": 48754,
+  "dead": 0,
+  "enriched": 48754,
+  "expected_unique": 48754,
+  "synced": 48754
+ },
+ "generated_at": "2026-12-08T13:05:15Z",
+ "idempotency": {
+  "api_duplicate_rows": 10908,
+  "api_rejected_rows": 338,
+  "busy_skips": 0,
+  "crm_creates": 48754,
+  "crm_duplicate_records": 0,
+  "crm_records": 48754,
+  "crm_updates": 0,
+  "dedup_skips": 546,
+  "duplicate_check_query": "SELECT (SELECT count(*) FROM (SELECT idem_key FROM contacts GROUP BY idem_key HAVING count(*) > 1) d)\n\t   + (SELECT count(*) - count(DISTINCT (batch_id, lower(input_name), input_domain, coalesce(input_email,''), coalesce(input_linkedin,''))) FROM contacts)",
+  "duplicate_rows_sql": 0,
+  "redeliveries": 546,
+  "rows_equal_expected": true,
+  "api_rows_sent": 60000,
+  "api_new_rows": 48754,
+  "api_counts_note": "exact: 60 POSTs x 1,000 rows (50 batches + 10 replays); new rows from k6 response counters; rejected/duplicate from the deterministic data set"
+ },
+ "k6": {
+  "http_req_duration": {
+   "avg": 169.26187151666667,
+   "max": 547.898604,
+   "med": 122.871432,
+   "p(90)": 398.36157290000006,
+   "p(95)": 463.05820224999997,
+   "p(99)": 532.0950769899999
+  },
+  "http_req_duration{name:replay}": {
+   "avg": 80.1495584,
+   "max": 170.01259,
+   "med": 58.021657000000005,
+   "p(90)": 137.5569997,
+   "p(95)": 153.78479485,
+   "p(99)": 166.76703096999998,
+   "thresholds": {
+    "p(95)<10000": false
+   }
+  },
+  "http_req_duration{name:submit}": {
+   "avg": 187.08433414000004,
+   "max": 547.898604,
+   "med": 135.0215175,
+   "p(90)": 425.1080881,
+   "p(95)": 468.15209475,
+   "p(99)": 534.77364089,
+   "thresholds": {
+    "p(95)<10000": false
+   }
+  },
+  "http_req_failed": {
+   "fails": 60,
+   "passes": 0,
+   "thresholds": {
+    "rate<0.01": false
+   },
+   "value": 0
+  },
+  "http_reqs": {
+   "count": 60,
+   "rate": 37.57570546470649
+  },
+  "iterations": {
+   "count": 60,
+   "rate": 37.57570546470649
+  }
+ },
+ "latency_seconds": {
+  "accept_to_crm": {
+   "p50": 28.19,
+   "p95": 52.6,
+   "p99": 54.9
+  },
+  "accept_to_enriched": {
+   "p50": 28.13,
+   "p95": 52.54,
+   "p99": 54.79
+  },
+  "worker_processing": {
+   "p50": 0.4,
+   "p95": 0.61,
+   "p99": 0.77
+  }
+ },
+ "manifest": {
+  "batches": 50,
+  "in_batch_duplicates": 967,
+  "invalid": 279,
+  "rows": 50000,
+  "size": 1000,
+  "unique": 48754
+ },
+ "note": "vendor=a 5xx rate=1.0, random 429 rate=0.0, worker skip-ack chaos=0.01",
+ "quality": {
+  "avg_confidence": 0.71,
+  "fill_email_pct": 91.64,
+  "fill_phone_pct": 89.24,
+  "fill_title_pct": 87.05,
+  "source_mix": {
+   "1_vendor_sources": 4264,
+   "2_vendor_sources": 27596,
+   "3_vendor_sources": 16741
+  }
+ },
+ "reliability": {
+  "circuit_open_rejects": 51812,
+  "contacts_multi_attempt_pct": 0,
+  "crm_batch_errors": 207,
+  "crm_batches_ok": 4916,
+  "dead_contacts": 0,
+  "dlq_length": 0,
+  "job_retries": 0,
+  "provider_429s": 1092,
+  "provider_errors": 2265,
+  "provider_requests": 160265,
+  "provider_retries": 3356
+ },
+ "sample_contact": {
+  "id": "01a255c0-f402-7cd5-a5b4-2303891bd861",
+  "input": {
+   "name": "Ava Tanaka 27-205",
+   "company_domain": "piedpiper95.ai",
+   "email": "ava.tanaka27205@piedpiper95.ai"
+  },
+  "status": "synced",
+  "attempts": 1,
+  "result": {
+   "fields": {
+    "email": {
+     "value": "ava.tanaka27205@piedpiper95.ai",
+     "sources": [
+      "input"
+     ],
+     "confidence": 0.95
+    },
+    "phone": {
+     "value": "+14931447471",
+     "sources": [
+      "b"
+     ],
+     "confidence": 0.8
+    },
+    "title": {
+     "value": "Revenue Operations Manager",
+     "sources": [
+      "c"
+     ],
+     "confidence": 0.7
+    },
+    "industry": {
+     "value": "Software",
+     "sources": [
+      "c"
+     ],
+     "confidence": 0.7
+    },
+    "location": {
+     "value": "Austin, US",
+     "sources": [
+      "c"
+     ],
+     "confidence": 0.7
+    },
+    "company_name": {
+     "value": "Piedpiper95",
+     "sources": [
+      "c"
+     ],
+     "confidence": 0.7
+    },
+    "linkedin_url": {
+     "value": "https://www.linkedin.com/in/ava-27-205-292",
+     "sources": [
+      "c"
+     ],
+     "confidence": 0.7
+    },
+    "employee_count": {
+     "value": "346",
+     "sources": [
+      "c"
+     ],
+     "confidence": 0.7
+    }
+   },
+   "partial": false,
+   "providers": [
+    "input",
+    "b",
+    "c"
+   ],
+   "confidence": 0.817
+  }
+ },
+ "scenario": "outage",
+ "series": {
+  "backlog": {
+   "total": [
+    {
+     "t": 0,
+     "v": 0
+    },
+    {
+     "t": 5,
+     "v": 32007
+    },
+    {
+     "t": 10,
+     "v": 43603
+    },
+    {
+     "t": 15,
+     "v": 40203
+    },
+    {
+     "t": 20,
+     "v": 34933
+    },
+    {
+     "t": 25,
+     "v": 31471
+    },
+    {
+     "t": 30,
+     "v": 26232
+    },
+    {
+     "t": 35,
+     "v": 22787
+    },
+    {
+     "t": 40,
+     "v": 17543
+    },
+    {
+     "t": 45,
+     "v": 14014
+    },
+    {
+     "t": 50,
+     "v": 8825
+    },
+    {
+     "t": 55,
+     "v": 5307
+    },
+    {
+     "t": 60,
+     "v": 155
+    },
+    {
+     "t": 65,
+     "v": 150
+    },
+    {
+     "t": 70,
+     "v": 68
+    },
+    {
+     "t": 75,
+     "v": 68
+    }
+   ]
+  },
+  "enriched_per_sec": {
+   "total": [
+    {
+     "t": 0,
+     "v": 0
+    },
+    {
+     "t": 5,
+     "v": 143.9
+    },
+    {
+     "t": 10,
+     "v": 593.22
+    },
+    {
+     "t": 15,
+     "v": 883.9
+    },
+    {
+     "t": 20,
+     "v": 872.24
+    },
+    {
+     "t": 25,
+     "v": 873.4
+    },
+    {
+     "t": 30,
+     "v": 872.5
+    },
+    {
+     "t": 35,
+     "v": 873.2
+    },
+    {
+     "t": 40,
+     "v": 872.6
+    },
+    {
+     "t": 45,
+     "v": 871.1
+    },
+    {
+     "t": 50,
+     "v": 871.86
+    },
+    {
+     "t": 55,
+     "v": 875.1
+    },
+    {
+     "t": 60,
+     "v": 792.9
+    },
+    {
+     "t": 65,
+     "v": 354.62
+    },
+    {
+     "t": 70,
+     "v": 0
+    },
+    {
+     "t": 75,
+     "v": 0
+    }
+   ]
+  },
+  "errors_per_sec": {
+   "a": [
+    {
+     "t": 0,
+     "v": 0
+    },
+    {
+     "t": 5,
+     "v": 41.8
+    },
+    {
+     "t": 10,
+     "v": 42.21
+    },
+    {
+     "t": 15,
+     "v": 0.8
+    },
+    {
+     "t": 20,
+     "v": 0.8
+    },
+    {
+     "t": 25,
+     "v": 0.8
+    },
+    {
+     "t": 30,
+     "v": 0.8
+    },
+    {
+     "t": 35,
+     "v": 0.8
+    },
+    {
+     "t": 40,
+     "v": 0.8
+    },
+    {
+     "t": 45,
+     "v": 0.8
+    },
+    {
+     "t": 50,
+     "v": 0.8
+    },
+    {
+     "t": 55,
+     "v": 0.8
+    },
+    {
+     "t": 60,
+     "v": 0.8
+    },
+    {
+     "t": 65,
+     "v": 0.4
+    },
+    {
+     "t": 70,
+     "v": 0
+    },
+    {
+     "t": 75,
+     "v": 0
+    }
+   ],
+   "b": [
+    {
+     "t": 0,
+     "v": 0
+    },
+    {
+     "t": 5,
+     "v": 2.8
+    },
+    {
+     "t": 10,
+     "v": 12.1
+    },
+    {
+     "t": 15,
+     "v": 18.3
+    },
+    {
+     "t": 20,
+     "v": 18.9
+    },
+    {
+     "t": 25,
+     "v": 20
+    },
+    {
+     "t": 30,
+     "v": 18.6
+    },
+    {
+     "t": 35,
+     "v": 18
+    },
+    {
+     "t": 40,
+     "v": 20.5
+    },
+    {
+     "t": 45,
+     "v": 20.3
+    },
+    {
+     "t": 50,
+     "v": 16.7
+    },
+    {
+     "t": 55,
+     "v": 15.7
+    },
+    {
+     "t": 60,
+     "v": 14.4
+    },
+    {
+     "t": 65,
+     "v": 6.1
+    },
+    {
+     "t": 70,
+     "v": 0
+    },
+    {
+     "t": 75,
+     "v": 0
+    }
+   ],
+   "c": [
+    {
+     "t": 0,
+     "v": 0
+    },
+    {
+     "t": 5,
+     "v": 2.9
+    },
+    {
+     "t": 10,
+     "v": 13.6
+    },
+    {
+     "t": 15,
+     "v": 20.6
+    },
+    {
+     "t": 20,
+     "v": 18.9
+    },
+    {
+     "t": 25,
+     "v": 18.2
+    },
+    {
+     "t": 30,
+     "v": 18.8
+    },
+    {
+     "t": 35,
+     "v": 18.8
+    },
+    {
+     "t": 40,
+     "v": 17.9
+    },
+    {
+     "t": 45,
+     "v": 17.4
+    },
+    {
+     "t": 50,
+     "v": 17.1
+    },
+    {
+     "t": 55,
+     "v": 17.2
+    },
+    {
+     "t": 60,
+     "v": 17.1
+    },
+    {
+     "t": 65,
+     "v": 8.3
+    },
+    {
+     "t": 70,
+     "v": 0
+    },
+    {
+     "t": 75,
+     "v": 0
+    }
+   ]
+  },
+  "processing_p95": {
+   "total": [
+    {
+     "t": 0,
+     "v": 0
+    },
+    {
+     "t": 5,
+     "v": 0.96
+    },
+    {
+     "t": 10,
+     "v": 0.91
+    },
+    {
+     "t": 15,
+     "v": 0.86
+    },
+    {
+     "t": 20,
+     "v": 0.87
+    },
+    {
+     "t": 25,
+     "v": 0.86
+    },
+    {
+     "t": 30,
+     "v": 0.87
+    },
+    {
+     "t": 35,
+     "v": 0.86
+    },
+    {
+     "t": 40,
+     "v": 0.86
+    },
+    {
+     "t": 45,
+     "v": 0.86
+    },
+    {
+     "t": 50,
+     "v": 0.86
+    },
+    {
+     "t": 55,
+     "v": 0.86
+    },
+    {
+     "t": 60,
+     "v": 0.86
+    },
+    {
+     "t": 65,
+     "v": 0.87
+    },
+    {
+     "t": 70,
+     "v": 0
+    },
+    {
+     "t": 75,
+     "v": 0
+    }
+   ]
+  },
+  "retries_per_sec": {
+   "total": [
+    {
+     "t": 0,
+     "v": 0
+    },
+    {
+     "t": 5,
+     "v": 51.6
+    },
+    {
+     "t": 10,
+     "v": 80.92
+    },
+    {
+     "t": 15,
+     "v": 56
+    },
+    {
+     "t": 20,
+     "v": 54.5
+    },
+    {
+     "t": 25,
+     "v": 57.4
+    },
+    {
+     "t": 30,
+     "v": 57.2
+    },
+    {
+     "t": 35,
+     "v": 55.3
+    },
+    {
+     "t": 40,
+     "v": 59
+    },
+    {
+     "t": 45,
+     "v": 59.3
+    },
+    {
+     "t": 50,
+     "v": 54.6
+    },
+    {
+     "t": 55,
+     "v": 51.6
+    },
+    {
+     "t": 60,
+     "v": 46.59
+    },
+    {
+     "t": 65,
+     "v": 21.59
+    },
+    {
+     "t": 70,
+     "v": 0
+    },
+    {
+     "t": 75,
+     "v": 0
+    }
+   ]
+  },
+  "synced_per_sec": {
+   "total": [
+    {
+     "t": 0,
+     "v": 0
+    },
+    {
+     "t": 5,
+     "v": 121.3
+    },
+    {
+     "t": 10,
+     "v": 585.02
+    },
+    {
+     "t": 15,
+     "v": 896.6
+    },
+    {
+     "t": 20,
+     "v": 875.14
+    },
+    {
+     "t": 25,
+     "v": 873.4
+    },
+    {
+     "t": 30,
+     "v": 868.6
+    },
+    {
+     "t": 35,
+     "v": 876.1
+    },
+    {
+     "t": 40,
+     "v": 872.9
+    },
+    {
+     "t": 45,
+     "v": 869.2
+    },
+    {
+     "t": 50,
+     "v": 878.86
+    },
+    {
+     "t": 55,
+     "v": 877.6
+    },
+    {
+     "t": 60,
+     "v": 794.8
+    },
+    {
+     "t": 65,
+     "v": 361.02
+    },
+    {
+     "t": 70,
+     "v": 0
+    },
+    {
+     "t": 75,
+     "v": 0
+    }
+   ]
+  }
+ },
+ "throughput": {
+  "enriched_per_sec": 861.03,
+  "synced_per_sec": 856.55,
+  "wall_seconds_enrich": 56.62,
+  "wall_seconds_to_crm": 56.92
+ },
+ "waterfall_calls": {
+  "a": 52610,
+  "b": 52610,
+  "c": 52610
+ }
+}

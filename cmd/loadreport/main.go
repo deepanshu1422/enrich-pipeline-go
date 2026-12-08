@@ -304,6 +304,16 @@ func report(args []string) {
 			var ks map[string]any
 			if json.Unmarshal(kb, &ks) == nil {
 				res["k6"] = summarizeK6(ks)
+				// Exact API-side counts from the API's own responses (Prometheus
+				// increase() misses a counter that jumps within one scrape).
+				if m, ok := ks["metrics"].(map[string]any); ok {
+					idem := res["idempotency"].(map[string]any)
+					for key, metric := range map[string]string{"api_duplicate_rows": "rows_duplicate", "api_rejected_rows": "rows_rejected", "api_new_rows": "rows_new"} {
+						if c, ok := m[metric].(map[string]any); ok {
+							idem[key] = c["count"]
+						}
+					}
+				}
 			}
 		}
 	}

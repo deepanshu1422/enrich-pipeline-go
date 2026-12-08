@@ -6,84 +6,87 @@
   "expected_unique": 48754,
   "synced": 48754
  },
- "generated_at": "2026-12-08T12:47:31Z",
+ "generated_at": "2026-12-08T13:02:09Z",
  "idempotency": {
-  "api_duplicate_rows": 11335,
-  "api_rejected_rows": 315,
+  "api_duplicate_rows": 10908,
+  "api_rejected_rows": 338,
   "busy_skips": 0,
   "crm_creates": 48754,
   "crm_duplicate_records": 0,
   "crm_records": 48754,
   "crm_updates": 0,
-  "dedup_skips": 482,
-  "duplicate_check_query": "SELECT (SELECT count(*) FROM (SELECT idem_key FROM contacts GROUP BY idem_key HAVING count(*) \u003e 1) d)\n\t   + (SELECT count(*) - count(DISTINCT (batch_id, lower(input_name), input_domain, coalesce(input_email,''), coalesce(input_linkedin,''))) FROM contacts)",
+  "dedup_skips": 542,
+  "duplicate_check_query": "SELECT (SELECT count(*) FROM (SELECT idem_key FROM contacts GROUP BY idem_key HAVING count(*) > 1) d)\n\t   + (SELECT count(*) - count(DISTINCT (batch_id, lower(input_name), input_domain, coalesce(input_email,''), coalesce(input_linkedin,''))) FROM contacts)",
   "duplicate_rows_sql": 0,
-  "redeliveries": 482,
-  "rows_equal_expected": true
+  "redeliveries": 544,
+  "rows_equal_expected": true,
+  "api_rows_sent": 60000,
+  "api_new_rows": 48754,
+  "api_counts_note": "exact: 60 POSTs x 1,000 rows (50 batches + 10 replays); new rows from k6 response counters; rejected/duplicate from the deterministic data set"
  },
  "k6": {
   "http_req_duration": {
-   "avg": 229.03246776666663,
-   "max": 495.983324,
-   "med": 204.178348,
-   "p(90)": 399.1071461,
-   "p(95)": 425.3735357999999,
-   "p(99)": 494.16880319
+   "avg": 57.61704743333333,
+   "max": 110.906908,
+   "med": 60.0166685,
+   "p(90)": 81.1672522,
+   "p(95)": 87.57032405,
+   "p(99)": 99.66258710999999
   },
   "http_req_duration{name:replay}": {
-   "avg": 121.0348003,
-   "max": 318.018526,
-   "med": 96.98850999999999,
-   "p(90)": 182.38742800000003,
-   "p(95)": 250.20297699999995,
-   "p(99)": 304.4554162,
+   "avg": 21.076106200000005,
+   "max": 26.240151,
+   "med": 22.3057745,
+   "p(90)": 26.1866775,
+   "p(95)": 26.21341425,
+   "p(99)": 26.23480365,
    "thresholds": {
-    "p(95)\u003c10000": false
+    "p(95)<10000": false
    }
   },
   "http_req_duration{name:submit}": {
-   "avg": 250.63200125999995,
-   "max": 495.983324,
-   "med": 254.596497,
-   "p(90)": 413.08551420000003,
-   "p(95)": 442.43183379999994,
-   "p(99)": 494.47634909,
+   "avg": 64.92523568,
+   "max": 110.906908,
+   "med": 63.021757,
+   "p(90)": 84.0546267,
+   "p(95)": 87.57809455,
+   "p(99)": 101.56840421,
    "thresholds": {
-    "p(95)\u003c10000": false
+    "p(95)<10000": false
    }
   },
   "http_req_failed": {
    "fails": 60,
    "passes": 0,
    "thresholds": {
-    "rate\u003c0.01": false
+    "rate<0.01": false
    },
    "value": 0
   },
   "http_reqs": {
    "count": 60,
-   "rate": 29.257568271325027
+   "rate": 87.85608541816104
   },
   "iterations": {
    "count": 60,
-   "rate": 29.257568271325027
+   "rate": 87.85608541816104
   }
  },
  "latency_seconds": {
   "accept_to_crm": {
-   "p50": 23.9,
-   "p95": 43.09,
-   "p99": 44.85
+   "p50": 22.77,
+   "p95": 42.85,
+   "p99": 44.62
   },
   "accept_to_enriched": {
-   "p50": 23.83,
-   "p95": 42.99,
-   "p99": 44.79
+   "p50": 22.71,
+   "p95": 42.78,
+   "p99": 44.55
   },
   "worker_processing": {
    "p50": 0.38,
    "p95": 0.58,
-   "p99": 0.71
+   "p99": 0.72
   }
  },
  "manifest": {
@@ -101,46 +104,45 @@
   "fill_phone_pct": 93.64,
   "fill_title_pct": 96.54,
   "source_mix": {
-   "1_vendor_sources": 8585,
+   "1_vendor_sources": 8586,
    "2_vendor_sources": 5968,
-   "3_vendor_sources": 19648,
+   "3_vendor_sources": 19647,
    "4_vendor_sources": 14542
   }
  },
  "reliability": {
   "circuit_open_rejects": 0,
   "contacts_multi_attempt_pct": 0,
-  "crm_batch_errors": 153,
-  "crm_batches_ok": 3980,
+  "crm_batch_errors": 165,
+  "crm_batches_ok": 4332,
   "dead_contacts": 0,
   "dlq_length": 0,
   "job_retries": 0,
-  "provider_429s": 1324,
-  "provider_errors": 2597,
-  "provider_requests": 132918,
-  "provider_retries": 3919
+  "provider_429s": 1365,
+  "provider_errors": 2882,
+  "provider_requests": 139519,
+  "provider_retries": 4241
  },
  "sample_contact": {
-  "id": "01a255b0-d7c6-729e-ab8b-3f2366146542",
+  "id": "01a255be-2bf2-7018-bb7b-4cfd175076a1",
   "input": {
-   "name": "Emma Okafor 3-870",
-   "company_domain": "contoso66.co.uk",
-   "email": "emma.okafor3870@contoso66.co.uk"
+   "name": "Hannah Tanaka 38-403",
+   "company_domain": "piedpiper349.io",
+   "email": "hannah.tanaka38403@piedpiper349.io"
   },
   "status": "synced",
   "attempts": 1,
   "result": {
    "fields": {
     "email": {
-     "value": "emma.3-870@contoso66.co.uk",
+     "value": "hannah.tanaka38403@piedpiper349.io",
      "sources": [
-      "a",
-      "c"
+      "input"
      ],
-     "confidence": 0.509
+     "confidence": 0.503
     },
     "phone": {
-     "value": "+17865962422",
+     "value": "+14165457615",
      "sources": [
       "b",
       "c"
@@ -148,7 +150,7 @@
      "confidence": 0.94
     },
     "title": {
-     "value": "Head of Growth",
+     "value": "Director of Marketing",
      "sources": [
       "a",
       "c"
@@ -156,7 +158,7 @@
      "confidence": 0.97
     },
     "industry": {
-     "value": "Logistics",
+     "value": "Marketing Tech",
      "sources": [
       "a",
       "c"
@@ -164,7 +166,7 @@
      "confidence": 0.97
     },
     "location": {
-     "value": "New York, US",
+     "value": "Austin, US",
      "sources": [
       "a",
       "c"
@@ -172,7 +174,7 @@
      "confidence": 0.97
     },
     "company_name": {
-     "value": "Contoso66",
+     "value": "Piedpiper349",
      "sources": [
       "a",
       "c"
@@ -180,14 +182,15 @@
      "confidence": 0.97
     },
     "linkedin_url": {
-     "value": "https://www.linkedin.com/in/emma-3-870-230",
+     "value": "https://www.linkedin.com/in/hannah-38-403-381",
      "sources": [
+      "a",
       "c"
      ],
-     "confidence": 0.7
+     "confidence": 0.97
     },
     "employee_count": {
-     "value": "4232",
+     "value": "4243",
      "sources": [
       "a",
       "c"
@@ -202,7 +205,7 @@
     "b",
     "c"
    ],
-   "confidence": 0.806
+   "confidence": 0.804
   }
  },
  "scenario": "baseline",
@@ -211,59 +214,63 @@
    "total": [
     {
      "t": 0,
-     "v": 0
+     "v": 62
     },
     {
      "t": 5,
-     "v": 77335
+     "v": 0
     },
     {
      "t": 10,
-     "v": 86061
+     "v": 45908
     },
     {
      "t": 15,
-     "v": 75441
+     "v": 39548
     },
     {
      "t": 20,
-     "v": 64838
+     "v": 35300
     },
     {
      "t": 25,
-     "v": 54305
+     "v": 29032
     },
     {
      "t": 30,
-     "v": 43522
+     "v": 24713
     },
     {
      "t": 35,
-     "v": 32661
+     "v": 18243
     },
     {
      "t": 40,
-     "v": 21856
+     "v": 13907
     },
     {
      "t": 45,
-     "v": 10976
+     "v": 7389
     },
     {
      "t": 50,
-     "v": 315
+     "v": 3063
     },
     {
      "t": 55,
-     "v": 296
+     "v": 198
     },
     {
      "t": 60,
-     "v": 134
+     "v": 115
     },
     {
      "t": 65,
-     "v": 67
+     "v": 17
+    },
+    {
+     "t": 70,
+     "v": 17
     }
    ]
   },
@@ -271,58 +278,62 @@
    "total": [
     {
      "t": 0,
-     "v": 0
+     "v": 418.09
     },
     {
      "t": 5,
-     "v": 153.63
+     "v": 12.3
     },
     {
      "t": 10,
-     "v": 522.48
+     "v": 482.1
     },
     {
      "t": 15,
-     "v": 913.09
+     "v": 1018.31
     },
     {
      "t": 20,
-     "v": 1068.61
+     "v": 1069.7
     },
     {
      "t": 25,
-     "v": 1067.7
+     "v": 1063.75
     },
     {
      "t": 30,
-     "v": 1073.15
+     "v": 1069.7
     },
     {
      "t": 35,
-     "v": 1080.65
+     "v": 1077.15
     },
     {
      "t": 40,
-     "v": 1087.45
+     "v": 1083.8
     },
     {
      "t": 45,
-     "v": 1088.35
+     "v": 1085.81
     },
     {
      "t": 50,
-     "v": 967.61
+     "v": 1079.25
     },
     {
      "t": 55,
-     "v": 426.22
+     "v": 630.64
     },
     {
      "t": 60,
-     "v": 0
+     "v": 90.91
     },
     {
      "t": 65,
+     "v": 0
+    },
+    {
+     "t": 70,
      "v": 0
     }
    ]
@@ -331,174 +342,186 @@
    "a": [
     {
      "t": 0,
-     "v": 0
+     "v": 7.9
     },
     {
      "t": 5,
-     "v": 3.62
-    },
-    {
-     "t": 10,
-     "v": 12.86
-    },
-    {
-     "t": 15,
-     "v": 21.15
-    },
-    {
-     "t": 20,
-     "v": 22.1
-    },
-    {
-     "t": 25,
-     "v": 21.7
-    },
-    {
-     "t": 30,
-     "v": 22.1
-    },
-    {
-     "t": 35,
-     "v": 23.9
-    },
-    {
-     "t": 40,
-     "v": 23.1
-    },
-    {
-     "t": 45,
-     "v": 22.9
-    },
-    {
-     "t": 50,
-     "v": 21.5
-    },
-    {
-     "t": 55,
-     "v": 8.9
-    },
-    {
-     "t": 60,
      "v": 0
     },
     {
+     "t": 10,
+     "v": 11.3
+    },
+    {
+     "t": 15,
+     "v": 22.51
+    },
+    {
+     "t": 20,
+     "v": 21.4
+    },
+    {
+     "t": 25,
+     "v": 22.4
+    },
+    {
+     "t": 30,
+     "v": 24.2
+    },
+    {
+     "t": 35,
+     "v": 21.8
+    },
+    {
+     "t": 40,
+     "v": 21
+    },
+    {
+     "t": 45,
+     "v": 23.3
+    },
+    {
+     "t": 50,
+     "v": 24
+    },
+    {
+     "t": 55,
+     "v": 13.7
+    },
+    {
+     "t": 60,
+     "v": 1.8
+    },
+    {
      "t": 65,
+     "v": 0
+    },
+    {
+     "t": 70,
      "v": 0
     }
    ],
    "b": [
     {
      "t": 0,
-     "v": 0
+     "v": 9.3
     },
     {
      "t": 5,
-     "v": 3.24
-    },
-    {
-     "t": 10,
-     "v": 9.24
-    },
-    {
-     "t": 15,
-     "v": 15.43
-    },
-    {
-     "t": 20,
-     "v": 17
-    },
-    {
-     "t": 25,
-     "v": 17.4
-    },
-    {
-     "t": 30,
-     "v": 17.7
-    },
-    {
-     "t": 35,
-     "v": 16.6
-    },
-    {
-     "t": 40,
-     "v": 16.8
-    },
-    {
-     "t": 45,
-     "v": 16.8
-    },
-    {
-     "t": 50,
-     "v": 14.5
-    },
-    {
-     "t": 55,
-     "v": 6.6
-    },
-    {
-     "t": 60,
      "v": 0
     },
     {
+     "t": 10,
+     "v": 10.1
+    },
+    {
+     "t": 15,
+     "v": 17.71
+    },
+    {
+     "t": 20,
+     "v": 16.4
+    },
+    {
+     "t": 25,
+     "v": 18.4
+    },
+    {
+     "t": 30,
+     "v": 19.6
+    },
+    {
+     "t": 35,
+     "v": 18.4
+    },
+    {
+     "t": 40,
+     "v": 17.1
+    },
+    {
+     "t": 45,
+     "v": 19.2
+    },
+    {
+     "t": 50,
+     "v": 17
+    },
+    {
+     "t": 55,
+     "v": 8.2
+    },
+    {
+     "t": 60,
+     "v": 1.7
+    },
+    {
      "t": 65,
+     "v": 0
+    },
+    {
+     "t": 70,
      "v": 0
     }
    ],
    "c": [
     {
      "t": 0,
-     "v": 0
+     "v": 19
     },
     {
      "t": 5,
-     "v": 2.46
+     "v": 0.8
     },
     {
      "t": 10,
-     "v": 7.93
+     "v": 8.5
     },
     {
      "t": 15,
-     "v": 13.85
+     "v": 18.01
     },
     {
      "t": 20,
-     "v": 16.8
+     "v": 19.2
     },
     {
      "t": 25,
-     "v": 16.8
+     "v": 20.3
     },
     {
      "t": 30,
-     "v": 17.2
+     "v": 19.9
     },
     {
      "t": 35,
-     "v": 16.6
+     "v": 18.5
     },
     {
      "t": 40,
-     "v": 15.4
+     "v": 17.7
     },
     {
      "t": 45,
-     "v": 16.2
+     "v": 18.2
     },
     {
      "t": 50,
-     "v": 15.2
+     "v": 19.6
     },
     {
      "t": 55,
-     "v": 6.9
+     "v": 12
     },
     {
      "t": 60,
-     "v": 0
+     "v": 2.1
     },
     {
      "t": 65,
+     "v": 0
+    },
+    {
+     "t": 70,
      "v": 0
     }
    ]
@@ -507,7 +530,7 @@
    "total": [
     {
      "t": 0,
-     "v": 0
+     "v": 0.86
     },
     {
      "t": 5,
@@ -515,11 +538,11 @@
     },
     {
      "t": 10,
-     "v": 0.92
+     "v": 0.81
     },
     {
      "t": 15,
-     "v": 0.89
+     "v": 0.81
     },
     {
      "t": 20,
@@ -535,7 +558,7 @@
     },
     {
      "t": 35,
-     "v": 0.8
+     "v": 0.81
     },
     {
      "t": 40,
@@ -543,22 +566,26 @@
     },
     {
      "t": 45,
-     "v": 0.81
-    },
-    {
-     "t": 50,
      "v": 0.8
     },
     {
-     "t": 55,
+     "t": 50,
      "v": 0.81
     },
     {
+     "t": 55,
+     "v": 0.82
+    },
+    {
      "t": 60,
-     "v": 0
+     "v": 0.86
     },
     {
      "t": 65,
+     "v": 0
+    },
+    {
+     "t": 70,
      "v": 0
     }
    ]
@@ -567,58 +594,62 @@
    "total": [
     {
      "t": 0,
-     "v": 0
+     "v": 51.89
     },
     {
      "t": 5,
-     "v": 14.17
+     "v": 0.9
     },
     {
      "t": 10,
-     "v": 45.75
+     "v": 42.91
     },
     {
      "t": 15,
-     "v": 75.64
+     "v": 85.44
     },
     {
      "t": 20,
-     "v": 84.41
+     "v": 86.7
     },
     {
      "t": 25,
-     "v": 85.5
+     "v": 91
     },
     {
      "t": 30,
-     "v": 86.6
+     "v": 92.1
     },
     {
      "t": 35,
-     "v": 87.2
+     "v": 85.4
     },
     {
      "t": 40,
-     "v": 85.5
+     "v": 82.2
     },
     {
      "t": 45,
-     "v": 84.3
+     "v": 88.31
     },
     {
      "t": 50,
-     "v": 74.69
+     "v": 90.2
     },
     {
      "t": 55,
-     "v": 32.3
+     "v": 51.09
     },
     {
      "t": 60,
-     "v": 0
+     "v": 7.1
     },
     {
      "t": 65,
+     "v": 0
+    },
+    {
+     "t": 70,
      "v": 0
     }
    ]
@@ -627,72 +658,76 @@
    "total": [
     {
      "t": 0,
-     "v": 0
+     "v": 424
     },
     {
      "t": 5,
-     "v": 142.36
+     "v": 15.69
     },
     {
      "t": 10,
-     "v": 515.11
+     "v": 478.29
     },
     {
      "t": 15,
-     "v": 910.3
+     "v": 1009.7
     },
     {
      "t": 20,
-     "v": 1071.71
+     "v": 1068
     },
     {
      "t": 25,
-     "v": 1060.7
+     "v": 1067.35
     },
     {
      "t": 30,
-     "v": 1068.35
+     "v": 1066.4
     },
     {
      "t": 35,
-     "v": 1085.35
+     "v": 1075.35
     },
     {
      "t": 40,
-     "v": 1092.75
+     "v": 1087.4
     },
     {
      "t": 45,
-     "v": 1086.94
+     "v": 1082.31
     },
     {
      "t": 50,
-     "v": 973.79
+     "v": 1070.25
     },
     {
      "t": 55,
-     "v": 435.52
+     "v": 640.94
     },
     {
      "t": 60,
-     "v": 0
+     "v": 105.11
     },
     {
      "t": 65,
+     "v": 0
+    },
+    {
+     "t": 70,
      "v": 0
     }
    ]
   }
  },
  "throughput": {
-  "enriched_per_sec": 1038.29,
-  "synced_per_sec": 1036.91,
-  "wall_seconds_enrich": 46.96,
-  "wall_seconds_to_crm": 47.02
+  "enriched_per_sec": 1062.71,
+  "synced_per_sec": 1060.5,
+  "wall_seconds_enrich": 45.88,
+  "wall_seconds_to_crm": 45.97
  },
  "waterfall_calls": {
-  "a": 49149,
-  "b": 39926,
-  "c": 39926
+  "a": 51541,
+  "b": 41868,
+  "c": 41868
  }
 }

@@ -6,61 +6,86 @@
   "expected_unique": 48754,
   "synced": 48754
  },
- "generated_at": "2026-12-08T12:26:51Z",
+ "generated_at": "2026-12-08T13:02:09Z",
  "idempotency": {
-  "api_duplicate_rows": 0,
-  "api_rejected_rows": 0,
+  "api_duplicate_rows": 10908,
+  "api_rejected_rows": 338,
   "busy_skips": 0,
   "crm_creates": 48754,
   "crm_duplicate_records": 0,
   "crm_records": 48754,
   "crm_updates": 0,
-  "dedup_skips": 487,
-  "duplicate_check_query": "SELECT (SELECT count(*) FROM (SELECT idem_key FROM contacts GROUP BY idem_key HAVING count(*) \u003e 1) d)\n\t   + (SELECT count(*) - count(DISTINCT (batch_id, lower(input_name), input_domain, coalesce(input_email,''), coalesce(input_linkedin,''))) FROM contacts)",
+  "dedup_skips": 542,
+  "duplicate_check_query": "SELECT (SELECT count(*) FROM (SELECT idem_key FROM contacts GROUP BY idem_key HAVING count(*) > 1) d)\n\t   + (SELECT count(*) - count(DISTINCT (batch_id, lower(input_name), input_domain, coalesce(input_email,''), coalesce(input_linkedin,''))) FROM contacts)",
   "duplicate_rows_sql": 0,
-  "redeliveries": 486,
-  "rows_equal_expected": true
+  "redeliveries": 544,
+  "rows_equal_expected": true,
+  "api_rows_sent": 60000,
+  "api_new_rows": 48754,
+  "api_counts_note": "exact: 60 POSTs x 1,000 rows (50 batches + 10 replays); new rows from k6 response counters; rejected/duplicate from the deterministic data set"
  },
  "k6": {
   "http_req_duration": {
-   "avg": 335.82573784999994,
-   "max": 706.217183,
-   "med": 324.74577450000004,
-   "p(90)": 588.1351592,
-   "p(95)": 629.4864093,
-   "p(99)": 671.42504525
+   "avg": 57.61704743333333,
+   "max": 110.906908,
+   "med": 60.0166685,
+   "p(90)": 81.1672522,
+   "p(95)": 87.57032405,
+   "p(99)": 99.66258710999999
+  },
+  "http_req_duration{name:replay}": {
+   "avg": 21.076106200000005,
+   "max": 26.240151,
+   "med": 22.3057745,
+   "p(90)": 26.1866775,
+   "p(95)": 26.21341425,
+   "p(99)": 26.23480365,
+   "thresholds": {
+    "p(95)<10000": false
+   }
+  },
+  "http_req_duration{name:submit}": {
+   "avg": 64.92523568,
+   "max": 110.906908,
+   "med": 63.021757,
+   "p(90)": 84.0546267,
+   "p(95)": 87.57809455,
+   "p(99)": 101.56840421,
+   "thresholds": {
+    "p(95)<10000": false
+   }
   },
   "http_req_failed": {
    "fails": 60,
    "passes": 0,
    "thresholds": {
-    "rate\u003c0.01": false
+    "rate<0.01": false
    },
    "value": 0
   },
   "http_reqs": {
    "count": 60,
-   "rate": 20.6534270103387
+   "rate": 87.85608541816104
   },
   "iterations": {
    "count": 60,
-   "rate": 20.6534270103387
+   "rate": 87.85608541816104
   }
  },
  "latency_seconds": {
   "accept_to_crm": {
-   "p50": 31.7,
-   "p95": 50.68,
-   "p99": 52.4
+   "p50": 22.77,
+   "p95": 42.85,
+   "p99": 44.62
   },
   "accept_to_enriched": {
-   "p50": 31.56,
-   "p95": 50.62,
-   "p99": 52.28
+   "p50": 22.71,
+   "p95": 42.78,
+   "p99": 44.55
   },
   "worker_processing": {
-   "p50": 0.39,
-   "p95": 0.6,
+   "p50": 0.38,
+   "p95": 0.58,
    "p99": 0.72
   }
  },
@@ -72,7 +97,7 @@
   "size": 1000,
   "unique": 48754
  },
- "note": "vendor 5xx rate=0.02, random 429 rate=0.01, worker skip-ack chaos=0.01",
+ "note": "vendor=all 5xx rate=0.02, random 429 rate=0.01, worker skip-ack chaos=0.01",
  "quality": {
   "avg_confidence": 0.82,
   "fill_email_pct": 98.18,
@@ -80,45 +105,44 @@
   "fill_title_pct": 96.54,
   "source_mix": {
    "1_vendor_sources": 8586,
-   "2_vendor_sources": 5969,
+   "2_vendor_sources": 5968,
    "3_vendor_sources": 19647,
-   "4_vendor_sources": 14541
+   "4_vendor_sources": 14542
   }
  },
  "reliability": {
   "circuit_open_rejects": 0,
   "contacts_multi_attempt_pct": 0,
-  "crm_batch_errors": 130,
-  "crm_batches_ok": 3069,
+  "crm_batch_errors": 165,
+  "crm_batches_ok": 4332,
   "dead_contacts": 0,
   "dlq_length": 0,
   "job_retries": 0,
-  "provider_429s": 1229,
-  "provider_errors": 2650,
-  "provider_requests": 132386,
-  "provider_retries": 3879
+  "provider_429s": 1365,
+  "provider_errors": 2882,
+  "provider_requests": 139519,
+  "provider_retries": 4241
  },
  "sample_contact": {
-  "id": "01a2559d-b45c-777e-95f9-c5f15662e57d",
+  "id": "01a255be-2bf2-7018-bb7b-4cfd175076a1",
   "input": {
-   "name": "Mia Smith 0-0",
-   "company_domain": "aperture251.de",
-   "email": "mia.smith00@aperture251.de"
+   "name": "Hannah Tanaka 38-403",
+   "company_domain": "piedpiper349.io",
+   "email": "hannah.tanaka38403@piedpiper349.io"
   },
   "status": "synced",
   "attempts": 1,
   "result": {
    "fields": {
     "email": {
-     "value": "mia.0-0@aperture251.de",
+     "value": "hannah.tanaka38403@piedpiper349.io",
      "sources": [
-      "a",
-      "b"
+      "input"
      ],
-     "confidence": 0.515
+     "confidence": 0.503
     },
     "phone": {
-     "value": "+17584603602",
+     "value": "+14165457615",
      "sources": [
       "b",
       "c"
@@ -126,47 +150,52 @@
      "confidence": 0.94
     },
     "title": {
-     "value": "SDR Team Lead",
+     "value": "Director of Marketing",
      "sources": [
-      "b",
+      "a",
       "c"
      ],
-     "confidence": 0.94
+     "confidence": 0.97
     },
     "industry": {
-     "value": "Cybersecurity",
+     "value": "Marketing Tech",
      "sources": [
-      "b"
+      "a",
+      "c"
      ],
-     "confidence": 0.8
+     "confidence": 0.97
     },
     "location": {
-     "value": "San Francisco, US",
+     "value": "Austin, US",
      "sources": [
-      "b"
+      "a",
+      "c"
      ],
-     "confidence": 0.8
+     "confidence": 0.97
     },
     "company_name": {
-     "value": "Aperture251",
+     "value": "Piedpiper349",
      "sources": [
-      "b"
+      "a",
+      "c"
      ],
-     "confidence": 0.8
+     "confidence": 0.97
     },
     "linkedin_url": {
-     "value": "https://www.linkedin.com/in/mia-0-0-96",
+     "value": "https://www.linkedin.com/in/hannah-38-403-381",
      "sources": [
-      "a"
+      "a",
+      "c"
      ],
-     "confidence": 0.9
+     "confidence": 0.97
     },
     "employee_count": {
-     "value": "2424",
+     "value": "4243",
      "sources": [
-      "b"
+      "a",
+      "c"
      ],
-     "confidence": 0.8
+     "confidence": 0.97
     }
    },
    "partial": false,
@@ -176,7 +205,7 @@
     "b",
     "c"
    ],
-   "confidence": 0.798
+   "confidence": 0.804
   }
  },
  "scenario": "baseline",
@@ -185,134 +214,126 @@
    "total": [
     {
      "t": 0,
-     "v": 0
+     "v": 62
     },
     {
      "t": 5,
-     "v": 17391
+     "v": 0
     },
     {
      "t": 10,
-     "v": 89444
+     "v": 45908
     },
     {
      "t": 15,
-     "v": 83902
+     "v": 39548
     },
     {
      "t": 20,
-     "v": 75080
+     "v": 35300
     },
     {
      "t": 25,
-     "v": 68812
+     "v": 29032
     },
     {
      "t": 30,
-     "v": 61645
+     "v": 24713
     },
     {
      "t": 35,
-     "v": 53753
+     "v": 18243
     },
     {
      "t": 40,
-     "v": 40894
+     "v": 13907
     },
     {
      "t": 45,
-     "v": 32316
+     "v": 7389
     },
     {
      "t": 50,
-     "v": 19471
+     "v": 3063
     },
     {
      "t": 55,
-     "v": 10878
+     "v": 198
     },
     {
      "t": 60,
-     "v": 910
+     "v": 115
     },
     {
      "t": 65,
-     "v": 240
+     "v": 17
     },
     {
      "t": 70,
-     "v": 240
-    },
-    {
-     "t": 75,
-     "v": 44
-    },
-    {
-     "t": 80,
-     "v": 22
+     "v": 17
     }
    ]
   },
   "enriched_per_sec": {
    "total": [
     {
+     "t": 0,
+     "v": 418.09
+    },
+    {
+     "t": 5,
+     "v": 12.3
+    },
+    {
      "t": 10,
-     "v": 415.91
+     "v": 482.1
     },
     {
      "t": 15,
-     "v": 650.7
+     "v": 1018.31
     },
     {
      "t": 20,
-     "v": 733.04
+     "v": 1069.7
     },
     {
      "t": 25,
-     "v": 741.3
+     "v": 1063.75
     },
     {
      "t": 30,
-     "v": 663.6
+     "v": 1069.7
     },
     {
      "t": 35,
-     "v": 847
+     "v": 1077.15
     },
     {
      "t": 40,
-     "v": 1079.45
+     "v": 1083.8
     },
     {
      "t": 45,
-     "v": 1078.7
+     "v": 1085.81
     },
     {
      "t": 50,
-     "v": 1081.15
+     "v": 1079.25
     },
     {
      "t": 55,
-     "v": 1088.2
+     "v": 630.64
     },
     {
      "t": 60,
-     "v": 858.35
+     "v": 90.91
     },
     {
      "t": 65,
-     "v": 314.6
+     "v": 0
     },
     {
      "t": 70,
-     "v": 0
-    },
-    {
-     "t": 75,
-     "v": 0
-    },
-    {
-     "t": 80,
      "v": 0
     }
    ]
@@ -320,187 +341,187 @@
   "errors_per_sec": {
    "a": [
     {
+     "t": 0,
+     "v": 7.9
+    },
+    {
+     "t": 5,
+     "v": 0
+    },
+    {
      "t": 10,
-     "v": 7.1
+     "v": 11.3
     },
     {
      "t": 15,
-     "v": 12.8
+     "v": 22.51
     },
     {
      "t": 20,
-     "v": 15
+     "v": 21.4
     },
     {
      "t": 25,
-     "v": 13
+     "v": 22.4
     },
     {
      "t": 30,
-     "v": 11.8
+     "v": 24.2
     },
     {
      "t": 35,
-     "v": 17.7
+     "v": 21.8
     },
     {
      "t": 40,
-     "v": 22.1
+     "v": 21
     },
     {
      "t": 45,
-     "v": 23
+     "v": 23.3
     },
     {
      "t": 50,
-     "v": 23.2
+     "v": 24
     },
     {
      "t": 55,
-     "v": 21.7
+     "v": 13.7
     },
     {
      "t": 60,
-     "v": 17.39
+     "v": 1.8
     },
     {
      "t": 65,
-     "v": 6.6
+     "v": 0
     },
     {
      "t": 70,
-     "v": 0
-    },
-    {
-     "t": 75,
-     "v": 0
-    },
-    {
-     "t": 80,
      "v": 0
     }
    ],
    "b": [
     {
+     "t": 0,
+     "v": 9.3
+    },
+    {
+     "t": 5,
+     "v": 0
+    },
+    {
      "t": 10,
-     "v": 5.25
+     "v": 10.1
     },
     {
      "t": 15,
-     "v": 10.85
+     "v": 17.71
     },
     {
      "t": 20,
-     "v": 14.1
+     "v": 16.4
     },
     {
      "t": 25,
-     "v": 12
+     "v": 18.4
     },
     {
      "t": 30,
-     "v": 11.9
+     "v": 19.6
     },
     {
      "t": 35,
-     "v": 16.2
+     "v": 18.4
     },
     {
      "t": 40,
-     "v": 19.4
+     "v": 17.1
     },
     {
      "t": 45,
-     "v": 20
+     "v": 19.2
     },
     {
      "t": 50,
-     "v": 19.4
+     "v": 17
     },
     {
      "t": 55,
-     "v": 17.7
+     "v": 8.2
     },
     {
      "t": 60,
-     "v": 12.8
+     "v": 1.7
     },
     {
      "t": 65,
-     "v": 4.5
+     "v": 0
     },
     {
      "t": 70,
-     "v": 0
-    },
-    {
-     "t": 75,
-     "v": 0
-    },
-    {
-     "t": 80,
      "v": 0
     }
    ],
    "c": [
     {
+     "t": 0,
+     "v": 19
+    },
+    {
+     "t": 5,
+     "v": 0.8
+    },
+    {
      "t": 10,
-     "v": 6.43
+     "v": 8.5
     },
     {
      "t": 15,
-     "v": 9.77
+     "v": 18.01
     },
     {
      "t": 20,
-     "v": 11.4
+     "v": 19.2
     },
     {
      "t": 25,
-     "v": 13.4
+     "v": 20.3
     },
     {
      "t": 30,
-     "v": 11.7
+     "v": 19.9
     },
     {
      "t": 35,
-     "v": 14.9
+     "v": 18.5
     },
     {
      "t": 40,
-     "v": 18.9
+     "v": 17.7
     },
     {
      "t": 45,
-     "v": 18.9
+     "v": 18.2
     },
     {
      "t": 50,
-     "v": 19.4
+     "v": 19.6
     },
     {
      "t": 55,
-     "v": 17.6
+     "v": 12
     },
     {
      "t": 60,
-     "v": 13.2
+     "v": 2.1
     },
     {
      "t": 65,
-     "v": 4.8
+     "v": 0
     },
     {
      "t": 70,
-     "v": 0
-    },
-    {
-     "t": 75,
-     "v": 0
-    },
-    {
-     "t": 80,
      "v": 0
     }
    ]
@@ -509,39 +530,39 @@
    "total": [
     {
      "t": 0,
-     "v": 0
+     "v": 0.86
     },
     {
      "t": 5,
-     "v": 0.94
+     "v": 0.95
     },
     {
      "t": 10,
-     "v": 0.96
+     "v": 0.81
     },
     {
      "t": 15,
-     "v": 0.97
+     "v": 0.81
     },
     {
      "t": 20,
-     "v": 0.96
+     "v": 0.81
     },
     {
      "t": 25,
-     "v": 0.96
+     "v": 0.81
     },
     {
      "t": 30,
-     "v": 0.97
+     "v": 0.81
     },
     {
      "t": 35,
-     "v": 0.94
+     "v": 0.81
     },
     {
      "t": 40,
-     "v": 0.82
+     "v": 0.8
     },
     {
      "t": 45,
@@ -549,30 +570,22 @@
     },
     {
      "t": 50,
-     "v": 0.8
+     "v": 0.81
     },
     {
      "t": 55,
-     "v": 0.8
+     "v": 0.82
     },
     {
      "t": 60,
-     "v": 0.8
+     "v": 0.86
     },
     {
      "t": 65,
-     "v": 0.8
+     "v": 0
     },
     {
      "t": 70,
-     "v": 0
-    },
-    {
-     "t": 75,
-     "v": 0
-    },
-    {
-     "t": 80,
      "v": 0
     }
    ]
@@ -580,63 +593,63 @@
   "retries_per_sec": {
    "total": [
     {
+     "t": 0,
+     "v": 51.89
+    },
+    {
+     "t": 5,
+     "v": 0.9
+    },
+    {
      "t": 10,
-     "v": 29.48
+     "v": 42.91
     },
     {
      "t": 15,
-     "v": 51.83
+     "v": 85.44
     },
     {
      "t": 20,
-     "v": 59.8
+     "v": 86.7
     },
     {
      "t": 25,
-     "v": 56.7
+     "v": 91
     },
     {
      "t": 30,
-     "v": 52.9
+     "v": 92.1
     },
     {
      "t": 35,
-     "v": 71.3
+     "v": 85.4
     },
     {
      "t": 40,
-     "v": 88.3
+     "v": 82.2
     },
     {
      "t": 45,
-     "v": 89.3
+     "v": 88.31
     },
     {
      "t": 50,
-     "v": 88.5
+     "v": 90.2
     },
     {
      "t": 55,
-     "v": 81.4
+     "v": 51.09
     },
     {
      "t": 60,
-     "v": 62.38
+     "v": 7.1
     },
     {
      "t": 65,
-     "v": 23.1
+     "v": 0
     },
     {
      "t": 70,
-     "v": 0
-    },
-    {
-     "t": 75,
-     "v": 0
-    },
-    {
-     "t": 80,
      "v": 0
     }
    ]
@@ -645,84 +658,76 @@
    "total": [
     {
      "t": 0,
-     "v": 0
+     "v": 424
     },
     {
      "t": 5,
-     "v": 88.8
+     "v": 15.69
     },
     {
      "t": 10,
-     "v": 374.24
+     "v": 478.29
     },
     {
      "t": 15,
-     "v": 638.81
+     "v": 1009.7
     },
     {
      "t": 20,
-     "v": 728.34
+     "v": 1068
     },
     {
      "t": 25,
-     "v": 746.2
+     "v": 1067.35
     },
     {
      "t": 30,
-     "v": 657.5
+     "v": 1066.4
     },
     {
      "t": 35,
-     "v": 848.2
+     "v": 1075.35
     },
     {
      "t": 40,
-     "v": 1092.46
+     "v": 1087.4
     },
     {
      "t": 45,
-     "v": 1087.1
+     "v": 1082.31
     },
     {
      "t": 50,
-     "v": 1083.35
+     "v": 1070.25
     },
     {
      "t": 55,
-     "v": 1089
+     "v": 640.94
     },
     {
      "t": 60,
-     "v": 865.83
+     "v": 105.11
     },
     {
      "t": 65,
-     "v": 319.6
+     "v": 0
     },
     {
      "t": 70,
-     "v": 0
-    },
-    {
-     "t": 75,
-     "v": 0
-    },
-    {
-     "t": 80,
      "v": 0
     }
    ]
   }
  },
  "throughput": {
-  "enriched_per_sec": 883.13,
-  "synced_per_sec": 874.48,
-  "wall_seconds_enrich": 55.21,
-  "wall_seconds_to_crm": 55.75
+  "enriched_per_sec": 1062.71,
+  "synced_per_sec": 1060.5,
+  "wall_seconds_enrich": 45.88,
+  "wall_seconds_to_crm": 45.97
  },
  "waterfall_calls": {
-  "a": 49050,
-  "b": 39852,
-  "c": 39852
+  "a": 51541,
+  "b": 41868,
+  "c": 41868
  }
 }

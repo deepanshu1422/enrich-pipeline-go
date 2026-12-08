@@ -125,7 +125,7 @@ median, plus an exponential tail.
 
 **How to read these.** The whole data set lands in about 3 seconds, so "accept → CRM" is mostly time spent waiting in the
 backlog, and its p95 is roughly the time to drain 50k contacts. Per-contact cost is the worker processing latency.
-Baseline throughput is bounded by concurrency: Little's law gives 384 in-flight / ~0.4 s per job ≈ 950/s. More slots,
+Baseline throughput is bounded by concurrency: Little's law gives 384 in-flight / ~0.38 s per job ≈ 1,000/s. More slots,
 up to the vendor quotas, would raise it. Under chaos, each failed call costs a backoff sleep and pushes more contacts
 down the waterfall to slower vendors.
 

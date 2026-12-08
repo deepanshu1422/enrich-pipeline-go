@@ -31,8 +31,8 @@ document.querySelector('#app').innerHTML = `
     <div class="tile"><div class="k">Dead-lettered under 30% vendor errors</div><div class="v">${fmt(c.reliability.dlq_length)}<small>of ${fmt(c.counts.contacts_rows)}</small></div><div class="n">${fmt(c.reliability.provider_errors)} vendor errors absorbed by retries + fallback</div></div>
   </div>
   <nav class="toc">
-    <a href="#architecture">Architecture</a><a href="#load">Load test</a><a href="#chaos">Chaos</a>
-    <a href="#idempotency">Idempotency proof</a><a href="#sample">Sample in/out</a><a href="#decisions">Design decisions</a>
+    <a href="#architecture">Architecture</a><a href="#load">Load test</a><a href="#grafana">Dashboard</a><a href="#chaos">Chaos</a>
+    <a href="#caught">Bugs found</a><a href="#idempotency">Idempotency proof</a><a href="#sample">Sample in/out</a><a href="#decisions">Design decisions</a>
   </nav>
 </header>
 
@@ -57,6 +57,12 @@ document.querySelector('#app').innerHTML = `
     <div class="tablewrap"><table class="cmp" id="cmp"></table></div>
     <p class="note">Accept-to-CRM latency counts the time a row waits in the backlog. With all 50k rows arriving inside ~3 s, it measures how fast the backlog drains, not per-request latency. That is what the worker p50/p95/p99 rows are for.</p>
   </div>
+</div></section>
+
+<section id="grafana"><div class="wrap">
+  <h2>The Grafana dashboard during the three runs</h2>
+  <p class="sub">Provisioned with the stack: throughput, queue lag, end-to-end and worker latency percentiles, vendor latency and error rate, retries, DLQ, waterfall reach, breaker state, idempotency counters, CRM sync and API latency. The three humps are baseline, chaos and the vendor A outage. In the third, the circuit-state panel shows vendor A's breaker open.</p>
+  <a href="/grafana.png" target="_blank" rel="noopener"><img src="/grafana.png" alt="Grafana dashboard covering the baseline, chaos and outage runs" style="width:100%;height:auto;border-radius:12px;border:1px solid var(--line);display:block"></a>
 </div></section>
 
 <section id="chaos"><div class="wrap">
@@ -93,6 +99,17 @@ document.querySelector('#app').innerHTML = `
     </div>
     <p>With the breaker open, a contact skips vendor A in microseconds instead of spending three timed-out retries on it, and B and C take over. Half-open probes every 5 s would close the breaker as soon as A recovered.</p>
   </div>` : ''}
+</div></section>
+
+<section id="caught"><div class="wrap">
+  <h2>What the chaos run caught</h2>
+  <p class="sub">The first chaos runs passed the correctness checks (0 duplicates, 0 dead-lettered), but throughput fell from about 740/s to about 40/s some 55 s in, followed by a 4-minute tail. Four bugs were behind it, and each one is fixed in its own commit.</p>
+  <div class="grid2">
+    <div class="card"><h3>1 · Ephemeral-port exhaustion</h3><p>5xx and 429 bodies were closed unread, so every error dropped its keep-alive connection. At 30% errors the workers ran out of ports after ~55 s, and the connection errors tripped every breaker at once. Fix: drain the body before closing it.</p></div>
+    <div class="card"><h3>2 · XAUTOCLAIM cursor ignored</h3><p>Every reclaim scan restarted at 0-0 and only examined ~10×COUNT entries, which kept re-scanning in-flight jobs while 12k parked jobs waited. Recovery was capped at ~40/s. Fix: follow the cursor until the scan wraps.</p></div>
+    <div class="card"><h3>3 · Twitchy circuit breaker</h3><p>At 60% of 50 calls, 30% random noise tripped it a few times a minute. It is now 70% of 100, with a test that it ignores the noise and still trips within ~60 calls of a real outage.</p></div>
+    <div class="card"><h3>4 · Sweeper re-enqueued queued rows</h3><p>A "pending > 2 min" rule republished 12.5k rows that were only waiting in the backlog. The results were still written once, but vendors were paid twice. Fix: claim leases, and sweep only once the stream is drained.</p></div>
+  </div>
 </div></section>
 
 <section id="idempotency"><div class="wrap">

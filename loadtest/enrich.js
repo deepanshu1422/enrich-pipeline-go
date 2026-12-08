@@ -23,6 +23,8 @@ const bodies = new SharedArray('batches', () => {
 
 const newRows = new Counter('rows_new');
 const replayRows = new Counter('rows_replayed_new');
+const dupRows = new Counter('rows_duplicate');
+const rejRows = new Counter('rows_rejected');
 
 export const options = {
   scenarios: {
@@ -47,6 +49,9 @@ export default function () {
     timeout: '60s',
   });
   const body = res.json();
+  const rejected = (body.rejected || []).length;
+  rejRows.add(rejected);
+  dupRows.add((body.received || 0) - rejected - (body.new || 0));
   if (isReplay) {
     check(res, { 'replay is 200': (r) => r.status === 200, 'replay creates nothing': () => body.new === 0 });
     replayRows.add(body.new || 0);
