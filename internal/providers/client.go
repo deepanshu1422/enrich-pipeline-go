@@ -61,6 +61,7 @@ func New(o Options) *Client {
 	}
 	name := o.Name
 	obs.BreakerState.WithLabelValues(name).Set(0)
+	obs.InitProvider(name)
 	return &Client{
 		name: name, url: o.URL, http: hc,
 		limiter:  rate.NewLimiter(rate.Limit(o.RPS), o.Burst),

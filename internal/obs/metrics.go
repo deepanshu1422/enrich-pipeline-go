@@ -106,3 +106,26 @@ func Instrument(route string, h http.Handler) http.Handler {
 		HTTPDuration.WithLabelValues(route, strconv.Itoa(sw.code)).Observe(time.Since(start).Seconds())
 	})
 }
+
+// Pre-create known label values at 0 so the first increment after a restart
+// is visible to rate()/increase() instead of appearing as the series' start.
+func init() {
+	for _, r := range []string{"new", "duplicate", "rejected"} {
+		ContactsAccepted.WithLabelValues(r)
+	}
+	for _, o := range []string{"enriched", "partial", "retry", "dead", "dedup_skip", "busy"} {
+		Processed.WithLabelValues(o)
+	}
+	for _, r := range []string{"ok", "error"} {
+		CRMBatches.WithLabelValues(r)
+	}
+}
+
+// InitProvider pre-creates a vendor's label values at 0.
+func InitProvider(name string) {
+	for _, r := range []string{"ok", "not_found", "rate_limited", "error", "timeout", "circuit_open"} {
+		ProviderRequests.WithLabelValues(name, r)
+	}
+	ProviderRetries.WithLabelValues(name)
+	ProviderUsed.WithLabelValues(name)
+}

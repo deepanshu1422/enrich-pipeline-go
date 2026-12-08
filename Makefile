@@ -1,6 +1,6 @@
 DC := docker compose -f deploy/docker-compose.yml
 
-.PHONY: up down logs test integration lint load load-chaos build-web screenshot
+.PHONY: up down logs test integration integration-docker lint load load-chaos load-outage build-web
 
 up:            ## build and start the whole stack
 	$(DC) up -d --build
@@ -26,6 +26,9 @@ load:          ## 50k contacts, default vendor error rates
 
 load-chaos:    ## 50k contacts, 30% vendor 5xx + 5% 429 on every vendor
 	./loadtest/run.sh chaos 0.30 0.05
+
+load-outage:   ## 50k contacts, vendor A hard down (100% 5xx): breaker + fallback
+	./loadtest/run.sh outage 1.0 0.0 a
 
 build-web:
 	cd web && npm ci && npm run build
