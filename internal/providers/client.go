@@ -159,7 +159,7 @@ func (c *Client) once(ctx context.Context, in enrich.Input) (*enrich.ProviderRes
 		obs.ProviderRequests.WithLabelValues(c.name, "timeout").Inc()
 		return nil, &retryable{err: err}
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	switch {
 	case resp.StatusCode == http.StatusOK:
 		var out struct {

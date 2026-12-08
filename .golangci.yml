@@ -13,3 +13,5 @@ linters:
         linters: [noctx, errcheck]
       - path: cmd/loadreport
         linters: [noctx]
+      - path: _test\.go
+        linters: [errorlint, gocritic, staticcheck]

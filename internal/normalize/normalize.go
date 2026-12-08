@@ -56,7 +56,7 @@ func Domain(s string) (string, error) {
 		return "", ErrInvalid
 	}
 	for _, r := range h {
-		if !(r == '.' || r == '-' || unicode.IsLetter(r) || unicode.IsDigit(r)) {
+		if r != '.' && r != '-' && !unicode.IsLetter(r) && !unicode.IsDigit(r) {
 			return "", ErrInvalid
 		}
 	}

@@ -23,9 +23,9 @@ type Queue struct {
 
 // Msg is one delivered message.
 type Msg struct {
-	ID         string
-	ContactID  string
-	Trace      map[string]string
+	ID        string
+	ContactID string
+	Trace     map[string]string
 }
 
 // New builds a Queue.

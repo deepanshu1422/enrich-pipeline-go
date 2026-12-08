@@ -319,11 +319,11 @@ func (s *Store) TryLeaderLock(ctx context.Context, key int64) (bool, func(), err
 
 // SyncItem is a contact ready for CRM upsert.
 type SyncItem struct {
-	ID         uuid.UUID
-	Input      enrich.Input
-	Result     enrich.Contact
-	CreatedAt  time.Time
-	Attempts   int
+	ID        uuid.UUID
+	Input     enrich.Input
+	Result    enrich.Contact
+	CreatedAt time.Time
+	Attempts  int
 }
 
 // LeaseForSync claims up to limit enriched rows for lease. FOR UPDATE SKIP

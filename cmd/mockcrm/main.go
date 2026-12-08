@@ -92,10 +92,10 @@ func (c *crm) upsert(w http.ResponseWriter, r *http.Request) {
 		c.rejected++
 		c.mu.Unlock()
 		if x < c.errRate {
-			http.Error(w, `{"status":"error","message":"internal"}`, 502)
+			http.Error(w, `{"status":"error","message":"internal"}`, http.StatusBadGateway)
 		} else {
 			w.Header().Set("Retry-After", "1")
-			http.Error(w, `{"status":"error","category":"RATE_LIMITS"}`, 429)
+			http.Error(w, `{"status":"error","category":"RATE_LIMITS"}`, http.StatusTooManyRequests)
 		}
 		return
 	}

@@ -4,9 +4,9 @@ import "testing"
 
 func TestEmail(t *testing.T) {
 	cases := map[string]string{
-		"  Jane.Doe@ACME.com ":    "jane.doe@acme.com",
-		"mailto:Bob@www.Acme.IO":  "bob@acme.io",
-		"":                        "",
+		"  Jane.Doe@ACME.com ":   "jane.doe@acme.com",
+		"mailto:Bob@www.Acme.IO": "bob@acme.io",
+		"":                       "",
 	}
 	for in, want := range cases {
 		got, err := Email(in)
@@ -23,10 +23,10 @@ func TestEmail(t *testing.T) {
 
 func TestDomain(t *testing.T) {
 	cases := map[string]string{
-		"acme.com":                          "acme.com",
+		"acme.com":                           "acme.com",
 		"HTTPS://www.Acme.com:443/about?x=1": "acme.com",
-		"www.example.co.uk.":                "example.co.uk",
-		"sub.acme.com/":                     "sub.acme.com",
+		"www.example.co.uk.":                 "example.co.uk",
+		"sub.acme.com/":                      "sub.acme.com",
 	}
 	for in, want := range cases {
 		got, err := Domain(in)

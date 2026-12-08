@@ -136,7 +136,7 @@ func reset() {
 	rdb.XGroupCreateMkStream(ctx, "enrich:jobs", "enrichers", "0")
 	resp, err := http.Post(config.String("CRM_BASE", "http://mockcrm:9100")+"/admin/reset", "application/json", nil)
 	if err == nil {
-		resp.Body.Close()
+		_ = resp.Body.Close()
 	}
 	log.Print("state reset")
 }
@@ -232,7 +232,7 @@ func report(args []string) {
 	crm := map[string]int{}
 	if resp, err := http.Get(config.String("CRM_BASE", "http://mockcrm:9100") + "/stats"); err == nil {
 		_ = json.NewDecoder(resp.Body).Decode(&crm)
-		resp.Body.Close()
+		_ = resp.Body.Close()
 	}
 
 	var sample json.RawMessage
@@ -247,10 +247,10 @@ func report(args []string) {
 	}
 	res["counts"] = map[string]any{"expected_unique": expected, "contacts_rows": rows, "enriched": enriched, "synced": synced, "dead": dead}
 	res["throughput"] = map[string]any{
-		"enriched_per_sec":      round(float64(enriched) / wallEnrich),
-		"synced_per_sec":        round(float64(synced) / wallSync),
-		"wall_seconds_enrich":   round(wallEnrich),
-		"wall_seconds_to_crm":   round(wallSync),
+		"enriched_per_sec":    round(float64(enriched) / wallEnrich),
+		"synced_per_sec":      round(float64(synced) / wallSync),
+		"wall_seconds_enrich": round(wallEnrich),
+		"wall_seconds_to_crm": round(wallSync),
 	}
 	res["latency_seconds"] = map[string]any{
 		"accept_to_crm":      map[string]float64{"p50": round(e2e50), "p95": round(e2e95), "p99": round(e2e99)},
@@ -258,31 +258,31 @@ func report(args []string) {
 		"worker_processing":  map[string]float64{"p50": round(pr50 / 1000), "p95": round(pr95 / 1000), "p99": round(pr99 / 1000)},
 	}
 	res["idempotency"] = map[string]any{
-		"duplicate_rows_sql":       dups,
-		"duplicate_check_query":    dupSQL,
-		"rows_equal_expected":      rows == expected,
-		"crm_records":              crm["records"],
-		"crm_creates":              crm["creates"],
-		"crm_updates":              crm["updates"],
-		"crm_duplicate_records":    crm["creates"] - crm["records"],
-		"redeliveries":             prom(`sum(increase(enrich_redeliveries_total[` + window + `]))`),
-		"dedup_skips":              prom(`sum(increase(enrich_jobs_total{outcome="dedup_skip"}[` + window + `]))`),
-		"busy_skips":               prom(`sum(increase(enrich_jobs_total{outcome="busy"}[` + window + `]))`),
-		"api_duplicate_rows":       prom(`sum(increase(enrich_contacts_accepted_total{result="duplicate"}[` + window + `]))`),
-		"api_rejected_rows":        prom(`sum(increase(enrich_contacts_accepted_total{result="rejected"}[` + window + `]))`),
+		"duplicate_rows_sql":    dups,
+		"duplicate_check_query": dupSQL,
+		"rows_equal_expected":   rows == expected,
+		"crm_records":           crm["records"],
+		"crm_creates":           crm["creates"],
+		"crm_updates":           crm["updates"],
+		"crm_duplicate_records": crm["creates"] - crm["records"],
+		"redeliveries":          prom(`sum(increase(enrich_redeliveries_total[` + window + `]))`),
+		"dedup_skips":           prom(`sum(increase(enrich_jobs_total{outcome="dedup_skip"}[` + window + `]))`),
+		"busy_skips":            prom(`sum(increase(enrich_jobs_total{outcome="busy"}[` + window + `]))`),
+		"api_duplicate_rows":    prom(`sum(increase(enrich_contacts_accepted_total{result="duplicate"}[` + window + `]))`),
+		"api_rejected_rows":     prom(`sum(increase(enrich_contacts_accepted_total{result="rejected"}[` + window + `]))`),
 	}
 	res["reliability"] = map[string]any{
-		"dlq_length":            dlqLen,
-		"dead_contacts":         dead,
-		"job_retries":           prom(`sum(increase(enrich_jobs_total{outcome="retry"}[` + window + `]))`),
+		"dlq_length":                 dlqLen,
+		"dead_contacts":              dead,
+		"job_retries":                prom(`sum(increase(enrich_jobs_total{outcome="retry"}[` + window + `]))`),
 		"contacts_multi_attempt_pct": round(multiAttempt * 100),
-		"provider_retries":      prom(`sum(increase(provider_retries_total[` + window + `]))`),
-		"provider_errors":       prom(`sum(increase(provider_requests_total{result=~"error|timeout"}[` + window + `]))`),
-		"provider_429s":         prom(`sum(increase(provider_requests_total{result="rate_limited"}[` + window + `]))`),
-		"provider_requests":     prom(`sum(increase(provider_requests_total[` + window + `]))`),
-		"circuit_open_rejects":  prom(`sum(increase(provider_requests_total{result="circuit_open"}[` + window + `]))`),
-		"crm_batch_errors":      prom(`sum(increase(crm_sync_batches_total{result="error"}[` + window + `]))`),
-		"crm_batches_ok":        prom(`sum(increase(crm_sync_batches_total{result="ok"}[` + window + `]))`),
+		"provider_retries":           prom(`sum(increase(provider_retries_total[` + window + `]))`),
+		"provider_errors":            prom(`sum(increase(provider_requests_total{result=~"error|timeout"}[` + window + `]))`),
+		"provider_429s":              prom(`sum(increase(provider_requests_total{result="rate_limited"}[` + window + `]))`),
+		"provider_requests":          prom(`sum(increase(provider_requests_total[` + window + `]))`),
+		"circuit_open_rejects":       prom(`sum(increase(provider_requests_total{result="circuit_open"}[` + window + `]))`),
+		"crm_batch_errors":           prom(`sum(increase(crm_sync_batches_total{result="error"}[` + window + `]))`),
+		"crm_batches_ok":             prom(`sum(increase(crm_sync_batches_total{result="ok"}[` + window + `]))`),
 	}
 	waterfall := map[string]float64{}
 	for _, p := range []string{"a", "b", "c"} {
@@ -340,7 +340,7 @@ func promScalar(q string, at time.Time) (float64, error) {
 	if err != nil {
 		return 0, err
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	var body struct {
 		Data struct {
 			Result []struct {
@@ -368,7 +368,7 @@ func promRange(q string, start, end int64) map[string][]point {
 	if err != nil {
 		return out
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	var body struct {
 		Data struct {
 			Result []struct {

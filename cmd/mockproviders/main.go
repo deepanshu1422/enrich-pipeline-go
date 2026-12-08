@@ -60,11 +60,11 @@ func main() {
 		switch d {
 		case mockvendor.ServerError:
 			served.WithLabelValues(name, "503").Inc()
-			http.Error(w, "upstream unavailable", 503)
+			http.Error(w, "upstream unavailable", http.StatusServiceUnavailable)
 		case mockvendor.TooMany:
 			served.WithLabelValues(name, "429").Inc()
 			w.Header().Set("Retry-After", "0")
-			http.Error(w, "quota exceeded", 429)
+			http.Error(w, "quota exceeded", http.StatusTooManyRequests)
 		case mockvendor.NotFound:
 			served.WithLabelValues(name, "404").Inc()
 			http.Error(w, "no record", 404)

@@ -18,16 +18,16 @@ import (
 
 // Profile is one vendor's behaviour.
 type Profile struct {
-	Name       string  `json:"name"`
-	LatencyMS  float64 `json:"latency_ms"`  // median
-	JitterMS   float64 `json:"jitter_ms"`   // exponential tail mean
-	ErrorRate  float64 `json:"error_rate"`  // 5xx probability
-	RateLimit  float64 `json:"rate_limit_rate"` // random 429 probability
-	QuotaRPS   float64 `json:"quota_rps"`   // hard server-side quota (429 above)
-	NotFound   float64 `json:"not_found"`
+	Name       string             `json:"name"`
+	LatencyMS  float64            `json:"latency_ms"`      // median
+	JitterMS   float64            `json:"jitter_ms"`       // exponential tail mean
+	ErrorRate  float64            `json:"error_rate"`      // 5xx probability
+	RateLimit  float64            `json:"rate_limit_rate"` // random 429 probability
+	QuotaRPS   float64            `json:"quota_rps"`       // hard server-side quota (429 above)
+	NotFound   float64            `json:"not_found"`
 	Coverage   map[string]float64 `json:"coverage"`
-	PhoneStyle int     `json:"phone_style"`
-	WrongEmail float64 `json:"wrong_email"` // probability of returning a stale address
+	PhoneStyle int                `json:"phone_style"`
+	WrongEmail float64            `json:"wrong_email"` // probability of returning a stale address
 }
 
 // Defaults returns the three simulated vendors (A: fast + precise,

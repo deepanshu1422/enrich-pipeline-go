@@ -23,16 +23,16 @@ import (
 
 // Config tunes the worker.
 type Config struct {
-	Consumer     string
-	Concurrency  int
-	MaxAttempts  int
-	JobTimeout   time.Duration
-	ReclaimIdle  time.Duration // how long an unacked message sits before another consumer takes it (also the retry delay); must exceed JobTimeout+2s
-	SweepEvery   time.Duration
-	SweepAge     time.Duration
-	MinConf      float64
-	DefaultCC    string
-	Trust        map[string]float64
+	Consumer    string
+	Concurrency int
+	MaxAttempts int
+	JobTimeout  time.Duration
+	ReclaimIdle time.Duration // how long an unacked message sits before another consumer takes it (also the retry delay); must exceed JobTimeout+2s
+	SweepEvery  time.Duration
+	SweepAge    time.Duration
+	MinConf     float64
+	DefaultCC   string
+	Trust       map[string]float64
 	// ChaosSkipAck simulates a crash after the DB write but before XACK
 	// (probability 0..1). The message is redelivered and must be a no-op.
 	ChaosSkipAck float64

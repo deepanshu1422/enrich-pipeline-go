@@ -3,6 +3,7 @@ package main
 
 import (
 	"context"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"os"
@@ -26,6 +27,13 @@ import (
 )
 
 func main() {
+	if err := run(); err != nil {
+		slog.Error("fatal", "err", err)
+		os.Exit(1)
+	}
+}
+
+func run() error {
 	slog.SetDefault(slog.New(slog.NewJSONHandler(os.Stdout, nil)))
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
@@ -35,12 +43,10 @@ func main() {
 
 	st, err := store.Open(ctx, config.String("DATABASE_URL", "postgres://postgres:postgres@localhost:5432/enrich?sslmode=disable"), int32(config.Int("DB_MAX_CONNS", 40)))
 	if err != nil {
-		slog.Error("db", "err", err)
-		os.Exit(1)
+		return fmt.Errorf("db: %w", err)
 	}
 	if err := st.Migrate(ctx); err != nil {
-		slog.Error("migrate", "err", err)
-		os.Exit(1)
+		return fmt.Errorf("migrate: %w", err)
 	}
 	rdb := redis.NewClient(&redis.Options{Addr: config.String("REDIS_ADDR", "localhost:6379"), PoolSize: 64})
 	q := queue.New(rdb, config.String("STREAM", "enrich:jobs"), config.String("GROUP", "enrichers"))
@@ -103,4 +109,5 @@ func main() {
 	_ = metrics.Close()
 	st.DB.Close()
 	slog.Info("worker stopped cleanly")
+	return nil
 }
