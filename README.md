@@ -1,5 +1,7 @@
 # Enrich Pipeline
 
+**Live demo:** https://enrich-pipeline-go.vercel.app · **Video walkthrough (2 min):** https://youtu.be/qMOTU1kiBsA
+
 A contact-enrichment backend in Go. It accepts batches of up to 10,000 contacts, enriches each one through a waterfall of
 three unreliable data vendors, merges the fields with per-field confidence, and upserts the result into a CRM. Retries,
 crashes, replays and vendor outages must not create duplicate work or duplicate records.
