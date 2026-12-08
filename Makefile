@@ -1,0 +1,35 @@
+DC := docker compose -f deploy/docker-compose.yml
+
+.PHONY: up down logs test integration lint load load-chaos build-web screenshot
+
+up:            ## build and start the whole stack
+	$(DC) up -d --build
+
+down:
+	$(DC) down -v
+
+logs:
+	$(DC) logs -f api worker
+
+test:          ## unit tests
+	go test -race ./...
+
+integration:   ## needs Postgres + Redis (make up) on localhost
+	go test -tags integration -count=1 -v ./internal/integration/
+
+lint:
+	golangci-lint run
+
+load:          ## 50k contacts, default vendor error rates
+	./loadtest/run.sh baseline 0.02 0.01
+
+load-chaos:    ## 50k contacts, 30% vendor 5xx + 5% 429 on every vendor
+	./loadtest/run.sh chaos 0.30 0.05
+
+build-web:
+	cd web && npm ci && npm run build
+
+integration-docker: ## run the integration test in a Go container on the compose network
+	docker run --rm --network enrich_default -v $(PWD):/src -w /src \
+	  -e DATABASE_URL=postgres://postgres:postgres@postgres:5432/enrich?sslmode=disable -e REDIS_ADDR=redis:6379 \
+	  golang:1.26-alpine go test -tags integration -count=1 -v ./internal/integration/

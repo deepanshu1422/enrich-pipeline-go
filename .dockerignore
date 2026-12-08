@@ -1,0 +1,6 @@
+web/
+extension/
+results/
+loadtest/data/
+.git/
+**/node_modules

@@ -1,0 +1,103 @@
+name: enrich
+x-app: &app
+  image: enrich-pipeline:dev
+  build: { context: .., dockerfile: Dockerfile }
+  restart: unless-stopped
+  environment: &appenv
+    DATABASE_URL: postgres://postgres:postgres@postgres:5432/enrich?sslmode=disable
+    REDIS_ADDR: redis:6379
+    OTEL_EXPORTER_OTLP_ENDPOINT: jaeger:4317
+    OTEL_SAMPLE_RATIO: ${OTEL_SAMPLE_RATIO:-0.05}
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment: { POSTGRES_PASSWORD: postgres, POSTGRES_DB: enrich }
+    command: ["postgres", "-c", "max_connections=300", "-c", "shared_buffers=512MB", "-c", "synchronous_commit=on", "-c", "shared_preload_libraries=pg_stat_statements"]
+    ports: ["5432:5432"]
+    healthcheck: { test: ["CMD", "pg_isready", "-U", "postgres"], interval: 2s, retries: 30 }
+
+  redis:
+    image: redis:7.4-alpine
+    command: ["redis-server", "--appendonly", "yes", "--appendfsync", "everysec"]
+    ports: ["6379:6379"]
+    healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 2s, retries: 30 }
+
+  mockproviders:
+    <<: *app
+    command: ["mockproviders"]
+    environment:
+      VENDOR_A_ERROR_RATE: ${VENDOR_ERROR_RATE:-0.02}
+      VENDOR_B_ERROR_RATE: ${VENDOR_ERROR_RATE:-0.03}
+      VENDOR_C_ERROR_RATE: ${VENDOR_ERROR_RATE:-0.05}
+    ports: ["9000:9000"]
+
+  mockcrm:
+    <<: *app
+    command: ["mockcrm"]
+    ports: ["9100:9100"]
+
+  api:
+    <<: *app
+    command: ["api"]
+    ports: ["8080:8080"]
+    depends_on: { postgres: { condition: service_healthy }, redis: { condition: service_healthy } }
+
+  worker:
+    <<: *app
+    command: ["worker"]
+    deploy: { replicas: 2 }
+    stop_grace_period: 20s
+    environment:
+      <<: *appenv
+      PROVIDERS_URL: http://mockproviders:9000
+      CRM_URL: http://mockcrm:9100/crm/v3/objects/contacts/batch/upsert
+      CONCURRENCY: ${WORKER_CONCURRENCY:-192}
+      PROVIDER_A_RPS: ${PROVIDER_A_RPS:-700}
+      PROVIDER_B_RPS: ${PROVIDER_B_RPS:-550}
+      PROVIDER_C_RPS: ${PROVIDER_C_RPS:-450}
+      CHAOS_SKIP_ACK: ${CHAOS_SKIP_ACK:-0.01}
+    depends_on: { api: { condition: service_started } }
+
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    volumes: ["./prometheus.yml:/etc/prometheus/prometheus.yml:ro"]
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--web.enable-lifecycle"]
+    ports: ["9090:9090"]
+
+  grafana:
+    image: grafana/grafana:12.1.0
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports: ["3000:3000"]
+
+  jaeger:
+    image: jaegertracing/all-in-one:1.71.0
+    environment: { COLLECTOR_OTLP_ENABLED: "true", MEMORY_MAX_TRACES: "20000" }
+    ports: ["16686:16686", "4317:4317"]
+
+  # one-shot tools (docker compose run --rm ...)
+  loadreport:
+    <<: *app
+    restart: "no"
+    profiles: ["tools"]
+    user: "0"
+    entrypoint: ["loadreport"]
+    environment:
+      <<: *appenv
+      PROM_URL: http://prometheus:9090
+      CRM_BASE: http://mockcrm:9100
+    volumes: ["../loadtest:/loadtest", "../results:/results"]
+    working_dir: /
+
+  k6:
+    image: grafana/k6:1.2.0
+    profiles: ["tools"]
+    user: "0"
+    volumes: ["../loadtest:/loadtest", "../results:/results"]
+    environment: { API: "http://api:8080" }
