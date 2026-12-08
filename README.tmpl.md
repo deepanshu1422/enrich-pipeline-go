@@ -84,8 +84,6 @@ count, and the merged fields, each with `value`, `confidence` and `sources`.
    the row keeps `enqueued_at IS NULL` and the sweeper (one leader, via a Postgres advisory lock) republishes it. If a
    message is lost inside Redis (AOF `everysec` can drop about 1 s), the sweeper republishes unfinished rows, but only
    when the stream is fully drained. A row that is merely waiting in a deep backlog is never swept.
-   *(The first version used a plain "older than 2 minutes" rule. Under chaos it republished 12.5k rows that were still
-   queued, and those were enriched twice. That bug is why the rule now checks that the stream is drained.)*
 3. **Claims are leased.** A worker claims a row with
    `UPDATE … SET status='enriching', attempts=attempts+1 WHERE status='pending' OR (status='enriching' AND updated_at < now()-lease)`.
    A redelivered copy cannot enrich a row another worker holds. If that worker crashed, the lease expires and the copy
@@ -130,6 +128,27 @@ backlog, and its p95 is roughly the time to drain 50k contacts. Per-contact cost
 Baseline throughput is bounded by concurrency: Little's law gives 384 in-flight / ~0.4 s per job ≈ 950/s. More slots,
 up to the vendor quotas, would raise it. Under chaos, each failed call costs a backoff sleep and pushes more contacts
 down the waterfall to slower vendors.
+
+### What the chaos run caught
+
+The first chaos runs looked fine on the summary line (0 duplicates, 0 DLQ), but throughput collapsed from ~740/s to
+~40/s about 55 s in, and a 4-minute tail followed. Four real bugs were behind it, each fixed in its own commit
+([`results/history/`](results/history/) keeps the run from before fixes 1 and 2):
+
+1. **Ephemeral-port exhaustion.** The vendor client closed 5xx/429 response bodies without reading them, so Go
+   discarded the keep-alive connection. At a 30% error rate the workers opened hundreds of new TCP connections per
+   second and ran out of ports (TIME_WAIT) after ~55 s. The resulting connection errors tripped all three vendor
+   breakers on both workers at the same moment. Fix: drain the body before closing it.
+2. **Reclaim never followed the XAUTOCLAIM cursor.** Every scan restarted at `0-0`, and XAUTOCLAIM only examines about
+   10×COUNT entries per call. With in-flight entries at the head of the pending list, scans came back nearly empty
+   while ~12k parked jobs waited. Recovery was capped at ~40 jobs/s. Fix: follow the cursor, and keep scanning until it
+   wraps before blocking on new messages.
+3. **The breaker was too twitchy.** At 60% of 50 calls (min 20), a steady 30% random error rate tripped it a few times
+   a minute. It is now 70% of 100 (min 50), and a unit test checks that it ignores 30% noise and trips within ~60
+   calls of a real outage.
+4. **The sweeper re-enqueued rows that were only waiting in the backlog** ("pending for over 2 minutes"), so 12.5k
+   contacts were enriched twice. The results were still written once thanks to the conditional write, but vendors were
+   paid twice. Fix: claim leases, plus sweeping only when the stream is drained.
 
 The Grafana dashboard (`deploy/grafana/dashboards/enrich.json`, provisioned automatically) during the runs:
 
