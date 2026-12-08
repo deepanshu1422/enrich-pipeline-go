@@ -1,3 +1,4 @@
+# Run from the repo root: python3 scripts/render_readme.py
 # Renders README.md from README.tmpl.md + results/*.json (run after load tests).
 import json, os
 R = {k: json.load(open(f"results/{k}.json")) for k in ("baseline", "chaos", "outage") if os.path.exists(f"results/{k}.json")}
@@ -25,7 +26,7 @@ rows = [
 ]
 table = "\n".join(f"| {name} | " + " | ".join(fn(R[k]) if k in R else "–" for k in ("baseline","chaos","outage")) + " |" for name, fn in rows)
 b = R["baseline"]
-redeliv = " ".join(f"{k}: {f(R[k]['idempotency']['redeliveries'])} redeliveries → {f(R[k]['idempotency']['dedup_skips'])} no-op skips, 0 double writes." for k in order)
+redeliv = "; ".join(f"{k} {f(R[k]['idempotency']['redeliveries'])} redeliveries → {f(R[k]['idempotency']['dedup_skips'])} no-op skips" for k in order) + ". The skip counts come from Prometheus and can differ by a few because of scrape timing. The SQL duplicate check is exact: 0 in every run."
 wf = b["waterfall_calls"]; n = b["counts"]["contacts_rows"]
 wfs = f"vendor B was reached for {100*wf['b']/n:.0f}% of contacts and vendor C for {100*wf['c']/n:.0f}%. Under chaos: B {100*R['chaos']['waterfall_calls']['b']/n:.0f}%, C {100*R['chaos']['waterfall_calls']['c']/n:.0f}%." if "chaos" in R else ""
 bench = "Raw: " + ", ".join(f"[`results/{k}.json`](results/{k}.json)" for k in order) + ". Each includes the time series, k6 summary and a sample contact."

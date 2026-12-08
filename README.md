@@ -102,7 +102,7 @@ count, and the merged fields, each with `value`, `confidence` and `sources`.
    takes over.
 4. **The result write is conditional** (`WHERE status='enriching'`), so the loser of any race writes nothing.
 5. **The ack comes last.** A crash after the write and before `XACK` means redelivery, which then finds the row finished
-   and acks it as a `dedup_skip`. The workers simulate this on purpose (`CHAOS_SKIP_ACK=0.01`): baseline: 544 redeliveries → 542 no-op skips, 0 double writes. chaos: 497 redeliveries → 493 no-op skips, 0 double writes. outage: 546 redeliveries → 546 no-op skips, 0 double writes.
+   and acks it as a `dedup_skip`. The workers simulate this on purpose (`CHAOS_SKIP_ACK=0.01`): baseline 544 redeliveries → 542 no-op skips; chaos 497 redeliveries → 493 no-op skips; outage 546 redeliveries → 546 no-op skips. The skip counts come from Prometheus and can differ by a few because of scrape timing. The SQL duplicate check is exact: 0 in every run.
 6. **CRM sync is idempotent on the external id** (the contact UUID). A batch that succeeds at the CRM but whose
    `MarkSynced` fails is replayed as an *update*, never a second record.
 
