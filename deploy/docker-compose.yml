@@ -14,13 +14,13 @@ services:
     image: postgres:17-alpine
     environment: { POSTGRES_PASSWORD: postgres, POSTGRES_DB: enrich }
     command: ["postgres", "-c", "max_connections=300", "-c", "shared_buffers=512MB", "-c", "synchronous_commit=on", "-c", "shared_preload_libraries=pg_stat_statements"]
-    ports: ["5432:5432"]
+    ports: ["${PG_PORT:-55432}:5432"]
     healthcheck: { test: ["CMD", "pg_isready", "-U", "postgres"], interval: 2s, retries: 30 }
 
   redis:
     image: redis:7.4-alpine
     command: ["redis-server", "--appendonly", "yes", "--appendfsync", "everysec"]
-    ports: ["6379:6379"]
+    ports: ["${REDIS_PORT:-56379}:6379"]
     healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 2s, retries: 30 }
 
   mockproviders:
@@ -63,7 +63,7 @@ services:
     image: prom/prometheus:v3.5.0
     volumes: ["./prometheus.yml:/etc/prometheus/prometheus.yml:ro"]
     command: ["--config.file=/etc/prometheus/prometheus.yml", "--web.enable-lifecycle"]
-    ports: ["9090:9090"]
+    ports: ["${PROM_PORT:-9090}:9090"]
 
   grafana:
     image: grafana/grafana:12.1.0
@@ -74,7 +74,7 @@ services:
     volumes:
       - ./grafana/provisioning:/etc/grafana/provisioning:ro
       - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
-    ports: ["3000:3000"]
+    ports: ["${GRAFANA_PORT:-3000}:3000"]
 
   jaeger:
     image: jaegertracing/all-in-one:1.71.0

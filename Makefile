@@ -15,7 +15,8 @@ test:          ## unit tests
 	go test -race ./...
 
 integration:   ## needs Postgres + Redis (make up) on localhost
-	go test -tags integration -count=1 -v ./internal/integration/
+	DATABASE_URL=postgres://postgres:postgres@localhost:55432/enrich?sslmode=disable REDIS_ADDR=localhost:56379 \
+	  go test -tags integration -count=1 -v ./internal/integration/
 
 lint:
 	golangci-lint run
