@@ -85,6 +85,7 @@ func (w *Worker) Run(ctx context.Context) error {
 	go w.sweepLoop(ctx)
 
 	lastReclaim := time.Time{}
+	reclaimFull := false // last XAUTOCLAIM filled every free slot: more are waiting
 	for ctx.Err() == nil {
 		free := cap(slots) - len(slots)
 		if free == 0 {
@@ -94,12 +95,17 @@ func (w *Worker) Run(ctx context.Context) error {
 			}
 			continue
 		}
-		if time.Since(lastReclaim) > w.cfg.ReclaimIdle/2 {
+		// Reclaim on a timer, but keep paging while pages come back full. The
+		// first version reclaimed one page per ReclaimIdle/2; after a 20 s
+		// vendor stall parked ~12k jobs in the PEL, that capped recovery at
+		// ~40 jobs/s and turned a 20 s incident into a 4-minute tail.
+		if reclaimFull || time.Since(lastReclaim) > w.cfg.ReclaimIdle/2 {
 			lastReclaim = time.Now()
 			msgs, err := w.q.Reclaim(ctx, w.cfg.Consumer, w.cfg.ReclaimIdle, free)
 			if err != nil && ctx.Err() == nil {
 				slog.Warn("reclaim", "err", err)
 			}
+			reclaimFull = len(msgs) == free
 			dispatch(msgs, true)
 			free = cap(slots) - len(slots)
 			if free == 0 {

@@ -6,29 +6,29 @@
   "expected_unique": 48754,
   "synced": 48754
  },
- "generated_at": "2026-12-08T12:26:51Z",
+ "generated_at": "2026-12-08T12:36:14Z",
  "idempotency": {
-  "api_duplicate_rows": 0,
-  "api_rejected_rows": 0,
+  "api_duplicate_rows": 7374,
+  "api_rejected_rows": 64,
   "busy_skips": 0,
   "crm_creates": 48754,
   "crm_duplicate_records": 0,
   "crm_records": 48754,
   "crm_updates": 0,
-  "dedup_skips": 487,
+  "dedup_skips": 523,
   "duplicate_check_query": "SELECT (SELECT count(*) FROM (SELECT idem_key FROM contacts GROUP BY idem_key HAVING count(*) \u003e 1) d)\n\t   + (SELECT count(*) - count(DISTINCT (batch_id, lower(input_name), input_domain, coalesce(input_email,''), coalesce(input_linkedin,''))) FROM contacts)",
   "duplicate_rows_sql": 0,
-  "redeliveries": 486,
+  "redeliveries": 523,
   "rows_equal_expected": true
  },
  "k6": {
   "http_req_duration": {
-   "avg": 335.82573784999994,
-   "max": 706.217183,
-   "med": 324.74577450000004,
-   "p(90)": 588.1351592,
-   "p(95)": 629.4864093,
-   "p(99)": 671.42504525
+   "avg": 218.4092883,
+   "max": 491.625778,
+   "med": 150.9841715,
+   "p(90)": 418.4859933000001,
+   "p(95)": 486.94149955,
+   "p(99)": 491.43088153
   },
   "http_req_failed": {
    "fails": 60,
@@ -40,28 +40,28 @@
   },
   "http_reqs": {
    "count": 60,
-   "rate": 20.6534270103387
+   "rate": 30.213705040541537
   },
   "iterations": {
    "count": 60,
-   "rate": 20.6534270103387
+   "rate": 30.213705040541537
   }
  },
  "latency_seconds": {
   "accept_to_crm": {
-   "p50": 31.7,
-   "p95": 50.68,
-   "p99": 52.4
+   "p50": 24.36,
+   "p95": 43.57,
+   "p99": 45.3
   },
   "accept_to_enriched": {
-   "p50": 31.56,
-   "p95": 50.62,
-   "p99": 52.28
+   "p50": 24.26,
+   "p95": 43.45,
+   "p99": 45.23
   },
   "worker_processing": {
-   "p50": 0.39,
-   "p95": 0.6,
-   "p99": 0.72
+   "p50": 0.37,
+   "p95": 0.56,
+   "p99": 0.7
   }
  },
  "manifest": {
@@ -72,7 +72,7 @@
   "size": 1000,
   "unique": 48754
  },
- "note": "vendor 5xx rate=0.02, random 429 rate=0.01, worker skip-ack chaos=0.01",
+ "note": "vendor=all 5xx rate=0.02, random 429 rate=0.01, worker skip-ack chaos=0.01",
  "quality": {
   "avg_confidence": 0.82,
   "fill_email_pct": 98.18,
@@ -80,103 +80,111 @@
   "fill_title_pct": 96.54,
   "source_mix": {
    "1_vendor_sources": 8586,
-   "2_vendor_sources": 5969,
-   "3_vendor_sources": 19647,
-   "4_vendor_sources": 14541
+   "2_vendor_sources": 5966,
+   "3_vendor_sources": 19648,
+   "4_vendor_sources": 14543
   }
  },
  "reliability": {
   "circuit_open_rejects": 0,
   "contacts_multi_attempt_pct": 0,
-  "crm_batch_errors": 130,
-  "crm_batches_ok": 3069,
+  "crm_batch_errors": 140,
+  "crm_batches_ok": 3590,
   "dead_contacts": 0,
   "dlq_length": 0,
   "job_retries": 0,
-  "provider_429s": 1229,
-  "provider_errors": 2650,
-  "provider_requests": 132386,
-  "provider_retries": 3879
+  "provider_429s": 1385,
+  "provider_errors": 2835,
+  "provider_requests": 138242,
+  "provider_retries": 4219
  },
  "sample_contact": {
-  "id": "01a2559d-b45c-777e-95f9-c5f15662e57d",
+  "id": "01a255a6-6109-77ac-b833-5d10288dd15d",
   "input": {
-   "name": "Mia Smith 0-0",
-   "company_domain": "aperture251.de",
-   "email": "mia.smith00@aperture251.de"
+   "name": "Elijah Cohen 32-371",
+   "company_domain": "acme359.ai",
+   "email": null
   },
   "status": "synced",
   "attempts": 1,
   "result": {
    "fields": {
     "email": {
-     "value": "mia.0-0@aperture251.de",
+     "value": "elijah.32-371@acme359.ai",
      "sources": [
-      "a",
-      "b"
+      "b",
+      "c"
      ],
-     "confidence": 0.515
+     "confidence": 0.94
     },
     "phone": {
-     "value": "+17584603602",
+     "value": "+18611281887",
      "sources": [
+      "a",
       "b",
       "c"
      ],
-     "confidence": 0.94
+     "confidence": 0.994
     },
     "title": {
-     "value": "SDR Team Lead",
-     "sources": [
-      "b",
-      "c"
-     ],
-     "confidence": 0.94
-    },
-    "industry": {
-     "value": "Cybersecurity",
-     "sources": [
-      "b"
-     ],
-     "confidence": 0.8
-    },
-    "location": {
-     "value": "San Francisco, US",
-     "sources": [
-      "b"
-     ],
-     "confidence": 0.8
-    },
-    "company_name": {
-     "value": "Aperture251",
-     "sources": [
-      "b"
-     ],
-     "confidence": 0.8
-    },
-    "linkedin_url": {
-     "value": "https://www.linkedin.com/in/mia-0-0-96",
+     "value": "Revenue Operations Manager",
      "sources": [
       "a"
      ],
      "confidence": 0.9
     },
-    "employee_count": {
-     "value": "2424",
+    "industry": {
+     "value": "Software",
      "sources": [
+      "a",
+      "b",
+      "c"
+     ],
+     "confidence": 0.994
+    },
+    "location": {
+     "value": "Toronto, CA",
+     "sources": [
+      "a",
+      "b",
+      "c"
+     ],
+     "confidence": 0.994
+    },
+    "company_name": {
+     "value": "Acme359",
+     "sources": [
+      "a",
+      "b",
+      "c"
+     ],
+     "confidence": 0.994
+    },
+    "linkedin_url": {
+     "value": "https://www.linkedin.com/in/elijah-32-371-189",
+     "sources": [
+      "a",
       "b"
      ],
-     "confidence": 0.8
+     "confidence": 0.98
+    },
+    "employee_count": {
+     "value": "3671",
+     "sources": [
+      "a",
+      "b",
+      "c"
+     ],
+     "confidence": 0.994
     }
    },
    "partial": false,
    "providers": [
-    "input",
     "a",
     "b",
     "c"
    ],
-   "confidence": 0.798
+   "confidence": 0.945
   }
  },
  "scenario": "baseline",
@@ -189,119 +197,123 @@
     },
     {
      "t": 5,
-     "v": 17391
+     "v": 0
     },
     {
      "t": 10,
-     "v": 89444
+     "v": 93914
     },
     {
      "t": 15,
-     "v": 83902
+     "v": 83148
     },
     {
      "t": 20,
-     "v": 75080
+     "v": 75371
     },
     {
      "t": 25,
-     "v": 68812
+     "v": 62606
     },
     {
      "t": 30,
-     "v": 61645
+     "v": 54083
     },
     {
      "t": 35,
-     "v": 53753
+     "v": 41274
     },
     {
      "t": 40,
-     "v": 40894
+     "v": 32761
     },
     {
      "t": 45,
-     "v": 32316
+     "v": 19857
     },
     {
      "t": 50,
-     "v": 19471
+     "v": 11195
     },
     {
      "t": 55,
-     "v": 10878
+     "v": 914
     },
     {
      "t": 60,
-     "v": 910
+     "v": 914
     },
     {
      "t": 65,
-     "v": 240
+     "v": 192
     },
     {
      "t": 70,
-     "v": 240
+     "v": 10
     },
     {
      "t": 75,
-     "v": 44
-    },
-    {
-     "t": 80,
-     "v": 22
+     "v": 10
     }
    ]
   },
   "enriched_per_sec": {
    "total": [
     {
+     "t": 0,
+     "v": 0
+    },
+    {
+     "t": 5,
+     "v": 0
+    },
+    {
      "t": 10,
-     "v": 415.91
+     "v": 325.28
     },
     {
      "t": 15,
-     "v": 650.7
+     "v": 779.06
     },
     {
      "t": 20,
-     "v": 733.04
+     "v": 970.5
     },
     {
      "t": 25,
-     "v": 741.3
+     "v": 1048.3
     },
     {
      "t": 30,
-     "v": 663.6
+     "v": 1085.09
     },
     {
      "t": 35,
-     "v": 847
+     "v": 1069.75
     },
     {
      "t": 40,
-     "v": 1079.45
+     "v": 1072.91
     },
     {
      "t": 45,
-     "v": 1078.7
+     "v": 1081.65
     },
     {
      "t": 50,
-     "v": 1081.15
+     "v": 1084.8
     },
     {
      "t": 55,
-     "v": 1088.2
+     "v": 872.57
     },
     {
      "t": 60,
-     "v": 858.35
+     "v": 326.79
     },
     {
      "t": 65,
-     "v": 314.6
+     "v": 0
     },
     {
      "t": 70,
@@ -309,10 +321,6 @@
     },
     {
      "t": 75,
-     "v": 0
-    },
-    {
-     "t": 80,
      "v": 0
     }
    ]
@@ -320,52 +328,60 @@
   "errors_per_sec": {
    "a": [
     {
+     "t": 0,
+     "v": 0
+    },
+    {
+     "t": 5,
+     "v": 0
+    },
+    {
      "t": 10,
-     "v": 7.1
+     "v": 6.4
     },
     {
      "t": 15,
-     "v": 12.8
+     "v": 16.1
     },
     {
      "t": 20,
-     "v": 15
+     "v": 19.7
     },
     {
      "t": 25,
-     "v": 13
+     "v": 20.5
     },
     {
      "t": 30,
-     "v": 11.8
+     "v": 23.6
     },
     {
      "t": 35,
-     "v": 17.7
+     "v": 24.2
     },
     {
      "t": 40,
-     "v": 22.1
+     "v": 22.3
     },
     {
      "t": 45,
-     "v": 23
+     "v": 22.2
     },
     {
      "t": 50,
-     "v": 23.2
+     "v": 22.2
     },
     {
      "t": 55,
-     "v": 21.7
+     "v": 17.2
     },
     {
      "t": 60,
-     "v": 17.39
+     "v": 6.3
     },
     {
      "t": 65,
-     "v": 6.6
+     "v": 0
     },
     {
      "t": 70,
@@ -373,61 +389,65 @@
     },
     {
      "t": 75,
-     "v": 0
-    },
-    {
-     "t": 80,
      "v": 0
     }
    ],
    "b": [
     {
+     "t": 0,
+     "v": 0
+    },
+    {
+     "t": 5,
+     "v": 0
+    },
+    {
      "t": 10,
-     "v": 5.25
+     "v": 5.43
     },
     {
      "t": 15,
-     "v": 10.85
+     "v": 13.1
     },
     {
      "t": 20,
-     "v": 14.1
+     "v": 18
     },
     {
      "t": 25,
-     "v": 12
+     "v": 21.9
     },
     {
      "t": 30,
-     "v": 11.9
+     "v": 20.8
     },
     {
      "t": 35,
-     "v": 16.2
+     "v": 18.7
     },
     {
      "t": 40,
-     "v": 19.4
+     "v": 18.3
     },
     {
      "t": 45,
-     "v": 20
+     "v": 18.8
     },
     {
      "t": 50,
-     "v": 19.4
-    },
-    {
-     "t": 55,
      "v": 17.7
     },
     {
+     "t": 55,
+     "v": 12.9
+    },
+    {
      "t": 60,
-     "v": 12.8
+     "v": 5.4
     },
     {
      "t": 65,
-     "v": 4.5
+     "v": 0
     },
     {
      "t": 70,
@@ -435,61 +455,65 @@
     },
     {
      "t": 75,
-     "v": 0
-    },
-    {
-     "t": 80,
      "v": 0
     }
    ],
    "c": [
     {
+     "t": 0,
+     "v": 0
+    },
+    {
+     "t": 5,
+     "v": 0
+    },
+    {
      "t": 10,
-     "v": 6.43
+     "v": 7.09
     },
     {
      "t": 15,
-     "v": 9.77
+     "v": 16.4
     },
     {
      "t": 20,
-     "v": 11.4
+     "v": 17.4
     },
     {
      "t": 25,
-     "v": 13.4
+     "v": 16.8
     },
     {
      "t": 30,
-     "v": 11.7
+     "v": 17.7
     },
     {
      "t": 35,
-     "v": 14.9
+     "v": 19.2
     },
     {
      "t": 40,
-     "v": 18.9
+     "v": 21.4
     },
     {
      "t": 45,
-     "v": 18.9
+     "v": 18
     },
     {
      "t": 50,
-     "v": 19.4
+     "v": 15.4
     },
     {
      "t": 55,
-     "v": 17.6
+     "v": 13.3
     },
     {
      "t": 60,
-     "v": 13.2
+     "v": 5
     },
     {
      "t": 65,
-     "v": 4.8
+     "v": 0
     },
     {
      "t": 70,
@@ -497,10 +521,6 @@
     },
     {
      "t": 75,
-     "v": 0
-    },
-    {
-     "t": 80,
      "v": 0
     }
    ]
@@ -513,39 +533,39 @@
     },
     {
      "t": 5,
-     "v": 0.94
+     "v": 0
     },
     {
      "t": 10,
-     "v": 0.96
+     "v": 0.93
     },
     {
      "t": 15,
-     "v": 0.97
+     "v": 0.91
     },
     {
      "t": 20,
-     "v": 0.96
+     "v": 0.86
     },
     {
      "t": 25,
-     "v": 0.96
+     "v": 0.8
     },
     {
      "t": 30,
-     "v": 0.97
+     "v": 0.78
     },
     {
      "t": 35,
-     "v": 0.94
+     "v": 0.8
     },
     {
      "t": 40,
-     "v": 0.82
+     "v": 0.81
     },
     {
      "t": 45,
-     "v": 0.8
+     "v": 0.81
     },
     {
      "t": 50,
@@ -557,11 +577,11 @@
     },
     {
      "t": 60,
-     "v": 0.8
+     "v": 0.81
     },
     {
      "t": 65,
-     "v": 0.8
+     "v": 0
     },
     {
      "t": 70,
@@ -569,10 +589,6 @@
     },
     {
      "t": 75,
-     "v": 0
-    },
-    {
-     "t": 80,
      "v": 0
     }
    ]
@@ -580,52 +596,60 @@
   "retries_per_sec": {
    "total": [
     {
+     "t": 0,
+     "v": 0
+    },
+    {
+     "t": 5,
+     "v": 0
+    },
+    {
      "t": 10,
-     "v": 29.48
+     "v": 26.69
     },
     {
      "t": 15,
-     "v": 51.83
+     "v": 65.01
     },
     {
      "t": 20,
-     "v": 59.8
+     "v": 82.71
     },
     {
      "t": 25,
-     "v": 56.7
+     "v": 87.9
     },
     {
      "t": 30,
-     "v": 52.9
+     "v": 88.29
     },
     {
      "t": 35,
-     "v": 71.3
+     "v": 90.3
     },
     {
      "t": 40,
-     "v": 88.3
+     "v": 91.51
     },
     {
      "t": 45,
-     "v": 89.3
+     "v": 90
     },
     {
      "t": 50,
-     "v": 88.5
+     "v": 86.8
     },
     {
      "t": 55,
-     "v": 81.4
+     "v": 67.59
     },
     {
      "t": 60,
-     "v": 62.38
+     "v": 25.99
     },
     {
      "t": 65,
-     "v": 23.1
+     "v": 0
     },
     {
      "t": 70,
@@ -633,10 +657,6 @@
     },
     {
      "t": 75,
-     "v": 0
-    },
-    {
-     "t": 80,
      "v": 0
     }
    ]
@@ -649,55 +669,55 @@
     },
     {
      "t": 5,
-     "v": 88.8
+     "v": 0
     },
     {
      "t": 10,
-     "v": 374.24
+     "v": 298.74
     },
     {
      "t": 15,
-     "v": 638.81
+     "v": 766.64
     },
     {
      "t": 20,
-     "v": 728.34
+     "v": 983.2
     },
     {
      "t": 25,
-     "v": 746.2
+     "v": 1050.2
     },
     {
      "t": 30,
-     "v": 657.5
+     "v": 1093.79
     },
     {
      "t": 35,
-     "v": 848.2
+     "v": 1074.45
     },
     {
      "t": 40,
-     "v": 1092.46
+     "v": 1069.61
     },
     {
      "t": 45,
-     "v": 1087.1
+     "v": 1078.15
     },
     {
      "t": 50,
-     "v": 1083.35
+     "v": 1083.6
     },
     {
      "t": 55,
-     "v": 1089
+     "v": 882.06
     },
     {
      "t": 60,
-     "v": 865.83
+     "v": 337.28
     },
     {
      "t": 65,
-     "v": 319.6
+     "v": 0
     },
     {
      "t": 70,
@@ -706,23 +726,19 @@
     {
      "t": 75,
      "v": 0
-    },
-    {
-     "t": 80,
-     "v": 0
     }
    ]
   }
  },
  "throughput": {
-  "enriched_per_sec": 883.13,
-  "synced_per_sec": 874.48,
-  "wall_seconds_enrich": 55.21,
-  "wall_seconds_to_crm": 55.75
+  "enriched_per_sec": 1025.82,
+  "synced_per_sec": 1023.34,
+  "wall_seconds_enrich": 47.53,
+  "wall_seconds_to_crm": 47.64
  },
  "waterfall_calls": {
-  "a": 49050,
-  "b": 39852,
-  "c": 39852
+  "a": 51063,
+  "b": 41480,
+  "c": 41480
  }
 }
