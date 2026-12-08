@@ -19,6 +19,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/redis/go-redis/v9"
 
 	"github.com/deepanshu1422/enrich-pipeline-go/internal/api"
@@ -94,7 +95,18 @@ func (c *fakeCRM) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 func TestPipelineEndToEnd(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 	defer cancel()
-	st, err := store.Open(ctx, env("DATABASE_URL", "postgres://postgres:postgres@localhost:5432/enrich?sslmode=disable"), 20)
+	// Use a throwaway database so the test never touches a running stack's data.
+	admin, err := pgx.Connect(ctx, env("DATABASE_URL", "postgres://postgres:postgres@localhost:5432/enrich?sslmode=disable"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, _ = admin.Exec(ctx, `DROP DATABASE IF EXISTS enrich_it WITH (FORCE)`)
+	if _, err := admin.Exec(ctx, `CREATE DATABASE enrich_it`); err != nil {
+		t.Fatal(err)
+	}
+	cfg := admin.Config().Copy()
+	_ = admin.Close(ctx)
+	st, err := store.Open(ctx, fmt.Sprintf("postgres://%s:%s@%s:%d/enrich_it?sslmode=disable", cfg.User, cfg.Password, cfg.Host, cfg.Port), 20)
 	if err != nil {
 		t.Fatal(err)
 	}
