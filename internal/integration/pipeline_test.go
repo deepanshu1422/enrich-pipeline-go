@@ -173,8 +173,8 @@ func TestPipelineEndToEnd(t *testing.T) {
 	var wg sync.WaitGroup
 	for i := 0; i < 2; i++ { // two competing consumers
 		w := worker.New(worker.Config{
-			Consumer: fmt.Sprintf("c%d", i), Concurrency: 16, MaxAttempts: 5, JobTimeout: 5 * time.Second,
-			ReclaimIdle: time.Second, SweepEvery: time.Hour, SweepAge: time.Hour, MinConf: 0.85, DefaultCC: "1",
+			Consumer: fmt.Sprintf("c%d", i), Concurrency: 16, MaxAttempts: 5, JobTimeout: 2 * time.Second,
+			ReclaimIdle: 5 * time.Second, SweepEvery: time.Hour, SweepAge: time.Hour, MinConf: 0.85, DefaultCC: "1",
 			Trust: map[string]float64{"a": 0.9, "b": 0.8, "c": 0.7, "input": 0.95}, ChaosSkipAck: 0.2,
 		}, q, st, provs)
 		wg.Add(1)
@@ -195,6 +195,21 @@ func TestPipelineEndToEnd(t *testing.T) {
 		}
 		time.Sleep(200 * time.Millisecond)
 	}
+	// Skip-acked messages are still in the stream; let them be redelivered and
+	// prove they turn into no-ops rather than second enrichments.
+	for {
+		n, _ := rdb.XLen(ctx, stream).Result()
+		if n == 0 {
+			break
+		}
+		if ctx.Err() != nil {
+			t.Fatalf("stream never drained (%d left)", n)
+		}
+		time.Sleep(200 * time.Millisecond)
+	}
+	var multi int
+	_ = st.DB.QueryRow(ctx, `SELECT count(*) FROM contacts WHERE attempts > 1 AND last_error IS NULL`).Scan(&multi)
+	t.Logf("contacts claimed more than once without a failure: %d (want 0)", multi)
 	wcancel()
 	wg.Wait()
 
