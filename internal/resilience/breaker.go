@@ -46,9 +46,12 @@ type Breaker struct {
 	inflight int
 }
 
-// NewBreaker returns a breaker with sane defaults.
+// NewBreaker returns a breaker tuned to detect outages, not noise: 70% failures
+// over the last 100 calls (at least 50 seen). The first tuning (60% over 50,
+// min 20) tripped a few times per minute under a steady 30% random error rate;
+// with three vendors that occasionally meant all three open at once.
 func NewBreaker(onState func(State)) *Breaker {
-	return &Breaker{Window: 50, MinCalls: 20, Threshold: 0.6, Cooldown: 5 * time.Second, HalfOpenProbes: 2, OnState: onState}
+	return &Breaker{Window: 100, MinCalls: 50, Threshold: 0.7, Cooldown: 5 * time.Second, HalfOpenProbes: 2, OnState: onState}
 }
 
 func (b *Breaker) now() time.Time {

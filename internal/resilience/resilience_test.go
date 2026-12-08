@@ -1,6 +1,7 @@
 package resilience
 
 import (
+	"math/rand/v2"
 	"testing"
 	"time"
 )
@@ -96,5 +97,37 @@ func TestBreakerSlidingWindowForgets(t *testing.T) {
 	}
 	if b.State() != Closed {
 		t.Fatal("old failures must roll out of the window")
+	}
+}
+
+// A 30% random failure rate is noise the retries absorb; the default breaker
+// must not trip on it, but must trip quickly on a hard outage.
+func TestDefaultBreakerIgnoresNoiseTripsOnOutage(t *testing.T) {
+	now := time.Unix(0, 0)
+	trips := 0
+	b := NewBreaker(func(s State) {
+		if s == Open {
+			trips++
+		}
+	})
+	b.Now = func() time.Time { return now }
+	r := rand.New(rand.NewPCG(1, 2))
+	for i := 0; i < 200000; i++ {
+		now = now.Add(2 * time.Millisecond)
+		if b.Allow() == nil {
+			b.Record(r.Float64() >= 0.3)
+		}
+	}
+	if trips != 0 {
+		t.Fatalf("tripped %d times on 30%% noise", trips)
+	}
+	calls := 0
+	for b.State() == Closed {
+		_ = b.Allow()
+		b.Record(false)
+		calls++
+	}
+	if calls > 70 { // window still holds the 30%-noise history
+		t.Fatalf("took %d calls to detect an outage", calls)
 	}
 }

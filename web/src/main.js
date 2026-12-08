@@ -4,7 +4,7 @@ import baseline from './data/baseline.json';
 import chaos from './data/chaos.json';
 
 const runs = [
-  { key: 'baseline', label: 'Baseline (2-5% vendor errors)', short: 'Baseline', color: 'var(--series-1)', d: baseline },
+  { key: 'baseline', label: 'Baseline (2% vendor 5xx, 1% 429)', short: 'Baseline', color: 'var(--series-1)', d: baseline },
   { key: 'chaos', label: 'Chaos (30% 5xx + 5% 429 on every vendor)', short: 'Chaos', color: 'var(--series-2)', d: chaos },
 ];
 
@@ -44,8 +44,8 @@ document.querySelector('#app').innerHTML = `
 <section id="load"><div class="wrap">
   <h2>Load test: 50,000 rows, submitted as fast as k6 can send them</h2>
   <p class="sub">50 batches of 1,000 rows (2% re-spelled duplicates, 0.5% invalid rows), then 20% of the batches replayed with
-  the same <code class="inline">Idempotency-Key</code>. Two API replicas would not change the shape: the backlog builds at the
-  start and the workers drain it at a steady rate. This ran in Docker on one Apple-silicon Mac mini (6 vCPU, 8 GB for the whole stack).</p>
+  the same <code class="inline">Idempotency-Key</code>. The backlog builds in the first
+  seconds and two worker replicas drain it at a steady rate. This ran in Docker on one Apple-silicon Mac mini (6 vCPU, 8 GB for the whole stack).</p>
   <div class="grid2">
     <div class="card"><h3>Contacts enriched per second</h3><div class="chart" id="ch-thr"></div></div>
     <div class="card"><h3>Queue backlog (stream entries)</h3><div class="chart" id="ch-backlog"></div></div>

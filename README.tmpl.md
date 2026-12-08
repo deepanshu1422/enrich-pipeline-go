@@ -105,7 +105,7 @@ count, and the merged fields, each with `value`, `confidence` and `sources`.
 |---|---|
 | Vendor 5xx / timeout | Up to 3 tries per vendor with full-jitter exponential backoff (50 ms base, 2 s cap), then fall through to the next vendor |
 | Vendor 429 | Retry-After respected. Counted as a breaker *success*, because the vendor is protecting itself, not failing. The client-side token bucket keeps us under quota |
-| Vendor hard down | Sliding-window breaker (60% failures over 50 calls) opens for 5 s and lets 2 half-open probes through. Calls fail fast and the waterfall moves on |
+| Vendor hard down | Sliding-window breaker (70% failures over the last 100 calls, min 50) opens for 5 s and lets 2 half-open probes through. Calls fail fast and the waterfall moves on |
 | Every vendor fails | Job left unacked. XAUTOCLAIM redelivers it after 15 s (the retry delay). After 5 attempts it goes to the DLQ |
 | Worker crash / SIGKILL | Unacked messages stay in the PEL. Peers XAUTOCLAIM them after 15 s, and the lease (12 s) has expired by then |
 | SIGTERM / deploy | Stop reading, finish in-flight jobs (bounded by job timeout), exit. Whatever is unfinished is reclaimed |
